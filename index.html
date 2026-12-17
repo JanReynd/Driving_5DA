@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Ready – Learning to drive in English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#090d12; --bg2:#0d131a; --panel:#111821; --panel2:#16202b; --panel3:#1b2733;
+  --line:#22303f; --line2:#2d3e51; --text:#e6edf4; --muted:#8796a8; --dim:#5d6b7c;
+  --teal:#2dd4bf; --teal2:#14b8a6; --tealbg:rgba(45,212,191,.10);
+  --amber:#f5a524; --amberbg:rgba(245,165,36,.12);
+  --red:#f05252; --redbg:rgba(240,82,82,.12);
+  --green:#34d399; --greenbg:rgba(52,211,153,.12);
+  --sign:#0f4c8a; --sign2:#0b3a6b;
+  --r:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --fh:'Overpass',system-ui,sans-serif; --fb:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; --fm:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--fb);color:var(--text);background:var(--bg);line-height:1.55;font-size:16px;min-height:100vh;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(45,212,191,.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(245,165,36,.06), transparent 60%),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--teal)}
+h1,h2,h3,h4{font-family:var(--fh);letter-spacing:.01em;margin:0 0 .4em;line-height:1.15}
+.mono{font-family:var(--fm)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- TOP BAR ---------- */
+#topbar{position:sticky;top:0;z-index:50;background:rgba(9,13,18,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tb{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:8px 20px;min-height:72px}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.lplate{width:40px;height:40px;border-radius:6px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 0 0 4px #0a0e13,0 6px 16px rgba(0,0,0,.4);flex:none}
+.lplate b{font-family:var(--fh);font-weight:900;font-size:28px;color:#d41e2a;line-height:1;margin-top:4px}
+.brand .t1{font-family:var(--fh);font-weight:900;font-size:20px;letter-spacing:.08em}
+.brand .t2{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.gauges{display:flex;gap:14px;align-items:center;margin-left:auto}
+.gauge{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px 4px 6px}
+.gauge svg{display:block}
+.gauge .gv{font-family:var(--fm);font-size:15px;font-weight:700;line-height:1.1}
+.gauge .gl{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.badges{display:flex;gap:3px}
+.badges i{width:12px;height:16px;border-radius:2px;background:var(--panel3);border:1px solid var(--line2);display:block}
+.badges i.on{background:#fff;border-color:#fff;position:relative}
+.badges i.on::after{content:"L";position:absolute;inset:0;font:900 11px/16px var(--fh);color:#d41e2a;text-align:center}
+.who{font-size:13px;line-height:1.2;text-align:right;max-width:160px}
+.who b{display:block;font-family:var(--fh);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtns{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;transition:.15s}
+.btn:hover{border-color:var(--teal);background:var(--panel3)}
+.btn.pri{background:linear-gradient(180deg,#2fe0c9,#14b8a6);color:#04201c;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.amb{background:linear-gradient(180deg,#ffb83d,#f59e0b);color:#2a1700;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+.progress-strip{height:3px;background:var(--line)}
+.progress-strip span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));transition:width .6s}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1280px;margin:0 auto;padding:26px 20px 80px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:980px){.grid3,.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.gauges .gauge:nth-child(3){display:none}}
+@media(max-width:640px){.gauges .gauge:nth-child(n+2){display:none}.brand .t1{font-size:16px;white-space:nowrap}.lplate{width:32px;height:32px}.lplate b{font-size:22px}.gauge svg{width:44px;height:30px}.hs circle{r:24px}.hs text{font-size:20px}.grid3,.grid4{grid-template-columns:1fr}.who{display:none}.tb{gap:10px;padding:8px 12px}.brand .t2{display:none}.gauge .gl{display:none}.tbtns .btn span{display:none}}
+
+/* ---------- HOME ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch;margin-bottom:22px}
+@media(max-width:980px){.hero{grid-template-columns:1fr}}
+.hero-main{padding:30px 32px;position:relative;overflow:hidden}
+.kicker{font-family:var(--fm);font-size:12px;letter-spacing:.18em;color:var(--teal);text-transform:uppercase}
+.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:900;letter-spacing:.02em;margin:.2em 0 .15em}
+.hero h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--teal)}
+.hero p{color:#c3cfdc;max-width:56ch}
+.hero-side{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .v{font-family:var(--fm);font-size:22px;font-weight:700}
+.stat .l{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.route{padding:18px 18px 8px;position:relative}
+.route-head{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 8px 8px;gap:10px;flex-wrap:wrap}
+.route svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node .ring{fill:var(--panel);stroke:var(--line2);stroke-width:3}
+.node.open .ring{stroke:var(--teal)}
+.node.next .ring{stroke:var(--amber);animation:pulse 1.8s infinite}
+.node.done .ring{fill:#0f2b28;stroke:var(--green)}
+.node.locked{cursor:not-allowed;opacity:.55}
+.node text.num{font-family:var(--fh);font-weight:900;font-size:20px;fill:var(--text);text-anchor:middle;dominant-baseline:central}
+.node .lab rect{fill:rgba(17,24,33,.94);stroke:var(--line2)}
+.node.done .lab rect{stroke:rgba(52,211,153,.55)}
+.node.next .lab rect{stroke:var(--amber)}
+.node .lab text{font-family:var(--fh);font-size:15px;font-weight:800;fill:var(--text)}
+.node .lab text.s{font-family:var(--fb);font-size:11.5px;font-weight:500;fill:var(--muted)}
+.node:hover .ring{stroke-width:4}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(245,165,36,.0))}50%{filter:drop-shadow(0 0 10px rgba(245,165,36,.8))}}
+
+/* ---------- STATION ---------- */
+.crumbs{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.sign{display:flex;align-items:stretch;gap:0;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 3px var(--sign2),var(--shadow);background:linear-gradient(180deg,var(--sign),var(--sign2));margin-bottom:22px}
+.sign .no{background:#fff;color:var(--sign2);font-family:var(--fh);font-weight:900;font-size:44px;display:grid;place-items:center;min-width:92px;padding:0 14px}
+.sign .tx{padding:14px 22px;flex:1}
+.sign h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:0;color:#fff}
+.sign .sub{color:#cfe1f5;font-size:14px}
+.sign .meta{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 18px;border-left:2px dashed rgba(255,255,255,.35);text-align:right}
+@media(max-width:640px){.sign .meta{display:none}.sign .no{min-width:64px;font-size:32px}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:3px 10px;border:1px solid var(--line2);background:var(--panel2);color:#c7d3df;white-space:nowrap}
+.chip.lpd{border-color:rgba(45,212,191,.45);color:var(--teal);background:var(--tealbg)}
+.chip.amb{border-color:rgba(245,165,36,.45);color:var(--amber);background:var(--amberbg)}
+.chip.ok{border-color:rgba(52,211,153,.5);color:var(--green);background:var(--greenbg)}
+.sign .chip{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.section-title{display:flex;align-items:center;gap:12px;margin:34px 0 14px}
+.section-title h3{font-size:22px;margin:0}
+.section-title .bar{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.brief{padding:20px 22px}
+.brief p{margin:.3em 0 .8em}
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--amberbg);border:1px solid rgba(245,165,36,.35);border-radius:12px;padding:12px 14px;font-size:14.5px;margin:12px 0}
+.tip .ic{font-family:var(--fh);font-weight:900;color:var(--amber);font-size:13px;letter-spacing:.1em;padding-top:2px;white-space:nowrap}
+.next-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:34px;padding:16px 20px;flex-wrap:wrap}
+
+/* vocab cards */
+.vcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;position:relative}
+.vcard .em{font-size:24px;line-height:1;width:34px;text-align:center;flex:none;padding-top:2px}
+.vcard b{font-family:var(--fh);font-size:16.5px}
+.vcard .nl{font-size:12.5px;color:var(--amber)}
+.vcard .df{font-size:13.5px;color:#b9c6d4}
+.vcard .say{position:absolute;top:10px;right:10px}
+
+/* speak + help buttons */
+.say{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:var(--panel3);display:inline-grid;place-items:center;padding:0;vertical-align:middle;flex:none;transition:.15s}
+.say:hover{border-color:var(--teal);background:var(--tealbg)}
+.say svg{width:14px;height:14px;fill:var(--teal)}
+.say.sm{width:22px;height:22px}.say.sm svg{width:11px;height:11px}
+.help{width:24px;height:24px;border-radius:50%;border:1px solid rgba(245,165,36,.55);background:var(--amberbg);color:var(--amber);font:800 13px/1 var(--fh);display:inline-grid;place-items:center;padding:0;flex:none;font-style:italic}
+.help:hover{background:var(--amber);color:#1a1000}
+.pop{position:absolute;z-index:100;max-width:330px;background:#fdfaf2;color:#1b1f24;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);border-top:4px solid var(--amber)}
+.pop .ph{font:800 11px/1 var(--fh);letter-spacing:.14em;color:#a76a00;margin-bottom:6px;text-transform:uppercase}
+.pop .pw{font:800 18px var(--fh);display:flex;align-items:center;gap:8px}
+.pop .say{background:#efe7d3;border-color:#d8cba9}.pop .say svg{fill:#0f766e}
+.gloss{border-bottom:2px dotted var(--amber);cursor:help;padding:0 1px}
+.gloss:hover{background:var(--amberbg)}
+
+/* ---------- EXERCISE CARD ---------- */
+.ex{margin:0 0 22px;overflow:hidden}
+.ex-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(45,212,191,.07),transparent 60%);flex-wrap:wrap}
+.ex-h .code{font-family:var(--fm);font-size:12px;font-weight:700;color:#04201c;background:var(--teal);border-radius:6px;padding:3px 8px}
+.ex-h h4{font-size:18px;margin:0;flex:1;min-width:180px}
+.ex-h .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ex-i{padding:12px 18px 0;color:#c7d3df;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+.ex-b{padding:14px 18px 6px}
+.ex-f{display:flex;align-items:center;gap:12px;padding:12px 18px 16px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:8px}
+.ex-f .res{font-family:var(--fm);font-size:14px}
+.ex-f .res b{font-size:18px}
+.saved{font-size:13px;color:var(--green)}
+.ex.locked-done .ex-h{background:linear-gradient(90deg,rgba(52,211,153,.10),transparent 60%)}
+
+/* gap fill */
+.gl{list-style:none;margin:0;padding:0;counter-reset:g}
+.gl li{counter-increment:g;padding:9px 0 9px 38px;position:relative;border-bottom:1px solid rgba(34,48,63,.6);line-height:2.1}
+.gl li::before{content:counter(g);position:absolute;left:0;top:13px;width:26px;height:26px;border-radius:7px;background:var(--panel3);border:1px solid var(--line2);font:700 12px/24px var(--fm);text-align:center;color:var(--muted)}
+.para{line-height:2.35;font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.gin,.gsel{font:600 15px var(--fb);color:var(--text);background:#0b1118;border:1.5px solid var(--line2);border-radius:8px;padding:3px 8px;min-width:120px;outline:none;transition:.15s}
+.gsel{padding:3px 6px;cursor:pointer}
+.gin:focus,.gsel:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+.gin.ok,.gsel.ok{border-color:var(--green);background:rgba(52,211,153,.10)}
+.gin.bad,.gsel.bad{border-color:var(--red);background:rgba(240,82,82,.10)}
+.gnum{font:700 11px var(--fm);color:var(--dim);vertical-align:super;margin-right:2px}
+.hint{color:var(--amber);font-weight:600;font-size:14px}
+.fix{display:inline-block;font-size:13px;font-weight:700;color:var(--green);margin-left:6px;background:var(--greenbg);border-radius:6px;padding:0 6px;line-height:1.7}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line2);border-radius:10px}
+.bank span{font-size:13px;font-weight:600;background:var(--panel3);border-radius:6px;padding:2px 8px;color:#cdd8e3}
+
+/* mc */
+.mcq{padding:12px 0;border-bottom:1px solid rgba(34,48,63,.6)}
+.mcq .q{font-weight:600;margin-bottom:8px;display:flex;gap:10px}
+.mcq .q .n{font:700 12px/22px var(--fm);color:var(--muted);background:var(--panel3);border-radius:6px;min-width:26px;text-align:center;height:22px;flex:none}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:36px}
+@media(max-width:640px){.opts{grid-template-columns:1fr;padding-left:0}}
+.opt{text-align:left;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14.5px;display:flex;gap:10px;align-items:flex-start;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt .k{font:700 12px/20px var(--fm);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);text-align:center;flex:none}
+.opt.sel{border-color:var(--teal);background:var(--tealbg)}
+.opt.sel .k{background:var(--teal);color:#04201c;border-color:var(--teal)}
+.opt.right{border-color:var(--green);background:var(--greenbg)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.opt:disabled{cursor:default}
+.why{font-size:13.5px;color:#a9b8c7;padding:6px 0 0 36px}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mt{position:relative;text-align:left;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px 10px 40px;font-size:14.5px;min-height:46px;transition:.12s}
+.mt:hover:not(:disabled){border-color:var(--teal)}
+.mt .tag{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:6px;border:1.5px dashed var(--line2);font:800 12px/19px var(--fm);text-align:center}
+.mt.sel{border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,165,36,.2)}
+.mt.ok{border-color:var(--green)!important}
+.mt.bad{border-color:var(--red)!important}
+.mt svg{display:block;max-width:100%;height:auto}
+.mt .fix{display:block;margin:4px 0 0}
+.mhelp{font-size:13px;color:var(--muted);margin-bottom:10px}
+
+/* order */
+.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ord li{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.ord li.drag{opacity:.4}
+.ord li.over{border-color:var(--amber)}
+.ord .pos{font:800 13px var(--fm);width:28px;height:28px;border-radius:8px;background:var(--panel3);display:grid;place-items:center;flex:none;color:var(--teal)}
+.ord .grip{cursor:grab;color:var(--dim);letter-spacing:-2px;font-weight:900;user-select:none}
+.ord .txt{flex:1}
+.ord .arr{display:flex;gap:4px}
+.ord .arr button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--panel3);padding:0;font-size:12px}
+.ord .arr button:hover:not(:disabled){border-color:var(--teal)}
+.ord li.ok{border-color:var(--green)}
+.ord li.bad{border-color:var(--red)}
+
+/* sort */
+.srow{display:grid;grid-template-columns:minmax(220px,1.1fr) 2fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(34,48,63,.6)}
+@media(max-width:780px){.srow{grid-template-columns:1fr}}
+.srow .st{font-weight:500}
+.bins{display:flex;flex-wrap:wrap;gap:6px}
+.bin{font-size:12.5px;font-weight:600;border:1.5px solid var(--line2);background:var(--panel2);border-radius:999px;padding:4px 10px;transition:.12s}
+.bin:hover:not(:disabled){border-color:var(--teal)}
+.bin.sel{background:var(--teal);color:#04201c;border-color:var(--teal)}
+.bin.right{border-color:var(--green);background:var(--greenbg);color:var(--green)}
+.bin.wrongsel{background:var(--red);border-color:var(--red);color:#fff}
+
+/* error fix */
+.efi{padding:12px 0;border-bottom:1px solid rgba(34,48,63,.6)}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.tok{border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 5px;font-size:15.5px}
+.tok:hover:not(:disabled){border-color:var(--line2);background:var(--panel3)}
+.tok.sel{background:var(--redbg);border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red)}
+.tok.right{outline:2px solid var(--green)}
+.efrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+
+/* label diagram */
+.diagram{background:#0b1118;border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
+.diagram svg{width:100%;height:auto;display:block}
+.hs{cursor:pointer}
+.hs circle{fill:var(--amber);stroke:#0b1118;stroke-width:3;transition:.15s}
+.hs text{font:800 13px var(--fm);fill:#1a1000;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.hs:hover circle,.hs.act circle{fill:var(--teal)}
+.hs.ok circle{fill:var(--green)}
+.hs.bad circle{fill:var(--red)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:12px}
+.lrow{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.lrow .n{font:800 12px/24px var(--fm);width:26px;height:26px;border-radius:50%;background:var(--amber);color:#1a1000;text-align:center;flex:none}
+.lrow .gsel{flex:1;min-width:0}
+.lrow .fix{margin-left:0}
+.partinfo{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:74px;margin-top:10px}
+.partinfo .w{font:900 24px var(--fh)}
+.partinfo .alt{font-size:13px;color:var(--muted)}
+.units{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.units button{border:0;background:transparent;padding:7px 12px;font-weight:700;font-size:13px}
+.units button.on{background:var(--teal);color:#04201c}
+
+/* open / rating / checklist */
+.oq{margin-bottom:14px}
+.oq label{display:block;font-weight:600;margin-bottom:6px}
+.oq textarea{width:100%;min-height:92px;resize:vertical;font:15px/1.5 var(--fb);color:var(--text);background:#0b1118;border:1.5px solid var(--line2);border-radius:10px;padding:10px 12px;outline:none}
+.oq textarea:focus{border-color:var(--teal)}
+.oq .cnt{font-size:12px;color:var(--dim);text-align:right}
+.rate{width:100%;border-collapse:separate;border-spacing:0 6px}
+.rate th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:4px}
+.rate td{background:var(--panel2);padding:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rate td:first-child{border-left:1px solid var(--line);border-radius:10px 0 0 10px;font-size:14.5px}
+.rate td:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0}
+.rate td.c{text-align:center;width:90px}
+.rate input{width:20px;height:20px;accent-color:var(--teal);cursor:pointer}
+.ckl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ckl label{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer}
+.ckl input{width:18px;height:18px;accent-color:var(--teal)}
+
+/* tense cards */
+.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tcard .th{display:flex;align-items:center;gap:8px}
+.tcard h4{font-size:17px;margin:0;flex:1}
+.tcard .form{font-family:var(--fm);font-size:12.5px;color:var(--teal);background:var(--tealbg);border-radius:8px;padding:4px 8px}
+.tcard .use{font-size:13.5px;color:#c3cfdc}
+.tcard .sig{font-size:12.5px;color:var(--amber)}
+.tcard .exs{font-size:14px;border-left:3px solid var(--teal);padding-left:10px;font-style:italic}
+.tl{width:100%;height:46px}
+
+/* modal gauges */
+.mg{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;position:relative;overflow:hidden}
+.mg::before{content:"";position:absolute;inset:auto -30% -60% -30%;height:120%;border-radius:50%;border:2px solid var(--c);opacity:.25}
+.mg .cat{font:800 11px var(--fh);letter-spacing:.16em;color:var(--c);text-transform:uppercase}
+.mg .big{font:900 22px var(--fh);color:var(--c);margin:4px 0 6px}
+.mg p{font-size:13.5px;margin:4px 0;color:#c3cfdc}
+
+/* reading */
+.reading{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+@media(max-width:980px){.reading{grid-template-columns:1fr}}
+.article{padding:26px 28px;background:#f7f3ea;color:#1c2229;border-radius:var(--r);box-shadow:var(--shadow);position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto}
+@media(max-width:980px){.article{position:static;max-height:none}}
+.article .ak{font:700 11px var(--fm);letter-spacing:.16em;color:#0f766e;text-transform:uppercase}
+.article h3{font-family:var(--fh);font-size:28px;font-weight:900;color:#0b1a2a;margin:.3em 0 .2em}
+.article .by{font-size:13px;color:#5f6b78;margin-bottom:14px}
+.article p{margin:0 0 .9em;font-size:16px;line-height:1.65}
+.article .pl{font:800 12px var(--fm);color:#0f766e;margin-right:6px}
+.article h5{font-family:var(--fh);font-size:15px;margin:1.1em 0 .3em;color:#0b3a6b;letter-spacing:.04em;text-transform:uppercase}
+.article .gloss{border-bottom-color:#c98400}
+.article .gloss:hover{background:#f3e2b8}
+.article .box{background:#e8f2ef;border-left:4px solid #0f766e;padding:10px 14px;border-radius:6px}
+
+/* video cards */
+.vid{display:flex;flex-direction:column;gap:8px;padding:16px}
+.vid .src{font:700 11px var(--fm);letter-spacing:.12em;color:var(--teal);text-transform:uppercase}
+.vid h4{font-size:17px;margin:0}
+.vid p{font-size:13.5px;color:#b9c6d4;margin:0}
+.vid .btn{align-self:flex-start;margin-top:auto}
+
+/* speaking */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1.5px solid var(--line2);background:var(--panel2);border-radius:12px;padding:10px 16px;font-weight:700;text-align:left}
+.tab small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tab.on{border-color:var(--amber);background:var(--amberbg)}
+.role{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;border-top:4px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.role .rn{font:900 18px var(--fh)}
+.role .rt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);font-weight:700}
+.role ul{margin:0;padding-left:18px;font-size:14px;color:#c3cfdc}
+.role .st{font-size:13.5px;background:#0b1118;border-radius:8px;padding:8px 10px;border-left:3px solid var(--c)}
+.phr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.phr .pg{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.phr .pg h5{font:800 12px var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 6px}
+.phr .pl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:3px 0}
+.rec{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:var(--dim)}
+.rec .dot.live{background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.scenario{padding:18px 20px;border-left:4px solid var(--amber)}
+.checkpoints{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:980px){.checkpoints{grid-template-columns:1fr 1fr}}
+.cp{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cp .k{font:700 11px var(--fm);color:var(--teal);letter-spacing:.12em}
+.cp b{font-family:var(--fh);display:block;margin:2px 0 4px}
+.cp p{font-size:13px;margin:0;color:#b9c6d4}
+.cp .tn{font-size:12px;color:var(--amber);margin-top:6px}
+
+/* licence */
+.licence{max-width:520px;aspect-ratio:1.586;border-radius:18px;padding:18px 20px;background:
+  linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 40%),
+  repeating-linear-gradient(115deg,#d9f3ee 0 2px,#c8ece5 2px 6px);color:#0b2a2a;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;overflow:hidden;display:grid;grid-template-columns:120px 1fr;gap:16px;border:1px solid #9fd8cd}
+.licence .lh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f766e;padding-bottom:6px}
+.licence .lh b{font:900 20px var(--fh);letter-spacing:.08em}
+.licence .lh span{font:800 12px var(--fm);background:#0f766e;color:#fff;border-radius:6px;padding:3px 8px}
+.licence .ph{background:#0f766e;border-radius:10px;display:grid;place-items:center;color:#d9f3ee;font:900 42px var(--fh);aspect-ratio:3/4}
+.licence dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;align-content:start}
+.licence dt{font:700 11px var(--fm);color:#0f766e}
+.licence dd{margin:0;font-weight:700}
+.licence .stamp{position:absolute;right:18px;bottom:14px;transform:rotate(-12deg);border:3px solid #c0262d;color:#c0262d;font:900 16px var(--fh);padding:4px 10px;border-radius:8px;letter-spacing:.1em;opacity:.85}
+.licence .stamp.l{border-color:#b45309;color:#b45309}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(3,6,10,.72);backdrop-filter:blur(4px);z-index:200;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{width:min(920px,100%);max-height:88vh;overflow:auto;padding:22px 24px}
+.mbox .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+table.lg{width:100%;border-collapse:collapse;font-size:14px}
+table.lg th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line2)}
+table.lg td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lg tr.st td{background:var(--panel2);font-family:var(--fh);font-weight:800}
+.bar-mini{height:6px;border-radius:4px;background:var(--line);overflow:hidden;min-width:80px}
+.bar-mini span{display:block;height:100%;background:var(--teal)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:300;background:var(--panel3);border:1px solid var(--line2);border-left:4px solid var(--teal);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);font-weight:600;transition:.3s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.amb{border-left-color:var(--amber)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.field input{font:600 17px var(--fb);color:var(--text);background:#0b1118;border:1.5px solid var(--line2);border-radius:10px;padding:11px 14px;outline:none}
+.field input:focus{border-color:var(--teal)}
+.goals{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.goals li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.goals li .chip{margin-left:auto}
+.goals .ck{color:var(--teal);font-weight:900}
+footer{max-width:1280px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--dim)}
+@media print{#topbar,.ex-f .btn,.next-bar{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div class="tb">
+    <button class="brand" data-act="home" aria-label="Back to the route map">
+      <div class="lplate"><b>L</b></div>
+      <div><div class="t1">ROAD READY</div><div class="t2">Learning to drive · in English</div></div>
+    </button>
+    <div class="gauges">
+      <div class="gauge" title="Route progress: stations completed"><svg id="g-speed" width="58" height="38" viewBox="0 0 80 50"></svg><div><div class="gv" id="g-speed-v">0%</div><div class="gl">Route</div></div></div>
+      <div class="gauge" title="Your score (first attempts)"><svg id="g-fuel" width="58" height="38" viewBox="0 0 80 50"></svg><div><div class="gv" id="g-fuel-v">0 pts</div><div class="gl">Score</div></div></div>
+      <div class="gauge" title="L-plates: one for every completed station"><div class="badges" id="badges"></div></div>
+    </div>
+    <div class="who" id="who"></div>
+    <div class="tbtns">
+      <button class="btn" data-act="logbook" title="Score list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Logbook</span></button>
+      <button class="btn amb" data-act="pdf" title="Download all your answers as a PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>PDF</span></button>
+    </div>
+  </div>
+  <div class="progress-strip"><span id="pstrip" style="width:0%"></span></div>
+</header>
+
+<main id="app"></main>
+<footer>Road Ready · EFL unit for 3de graad D/A (III-Eng-da) · Your progress is saved in this browser on this device. Use <b>PDF</b> to hand in your work.</footer>
+
+<div id="pop" class="pop" hidden></div>
+<div id="modal" class="modal" hidden><div class="mbox panel" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   ROAD READY — single-file EFL web app
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const strip = s => String(s).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+const UNLOCK_ALL = /[?&](unlock|teacher)=1/.test(location.search);
+const ICON_SPK = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const sayBtn = (t, sm) => `<button class="say${sm ? " sm" : ""}" data-act="say" data-say="${esc(t)}" aria-label="Listen: ${esc(t)}" title="Listen">${ICON_SPK}</button>`;
+const helpBtn = nl => `<button class="help" data-act="help" data-nl="${esc(nl)}" aria-label="Uitleg in het Nederlands" title="Hulp in het Nederlands">i</button>`;
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (n > 2 && a.every((v, i) => v === i)) return shuffled(n); return a; }
+
+/* ---------- STORAGE ---------- */
+const KEY = "roadready_v1";
+let S;
+function blank() { return { name: "", cls: "", started: false, ex: {}, units: "br", spk: "A" }; }
+function load() { try { const r = localStorage.getItem(KEY); if (r) return Object.assign(blank(), JSON.parse(r)); } catch (e) { } return blank(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+S = load();
+function X(id) { if (!S.ex[id]) S.ex[id] = { resp: {}, first: null, checked: false, prac: null }; return S.ex[id]; }
+
+/* ---------- SPEECH ---------- */
+let VOICE = null;
+function pickVoice() { try { const v = speechSynthesis.getVoices(); VOICE = v.find(x => /en-GB/i.test(x.lang) && /female|Google UK|Libby|Sonia|Serena|Kate/i.test(x.name)) || v.find(x => /en-GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; } catch (e) { } }
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t) {
+  if (!("speechSynthesis" in window)) { toast("Sorry, your browser can't read words aloud.", "amb"); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; if (VOICE) u.voice = VOICE; u.rate = .88; speechSynthesis.speak(u);
+}
+
+/* =========================================================
+   CONTENT
+   ========================================================= */
+const STATIONS = [
+  { n: 0, title: "Ignition", sub: "Start your engine", lpd: "LPD 10" },
+  { n: 1, title: "Under the Bonnet", sub: "Parts of a car", lpd: "LPD 8" },
+  { n: 2, title: "Instructor Says…", sub: "Driving instructions", lpd: "LPD 8 · 9" },
+  { n: 3, title: "Park It!", sub: "Parking & notices", lpd: "LPD 2 · 8" },
+  { n: 4, title: "Rules of the Road", sub: "Modal verbs", lpd: "LPD 9" },
+  { n: 5, title: "The Tense Garage", sub: "Tenses in context", lpd: "LPD 9 · 3" },
+  { n: 6, title: "Weird Laws Worldwide", sub: "Reading", lpd: "LPD 1 · 2 · 6" },
+  { n: 7, title: "Watch & Learn", sub: "Videos & grammar sites", lpd: "LPD 1 · 2 · 6" },
+  { n: 8, title: "The Last Licence?", sub: "Speaking task", lpd: "LPD 3 · 5 · 4+" },
+  { n: 9, title: "Exit Quiz", sub: "Your driving test", lpd: "LPD 8 · 9 · 1" }
+];
+
+/* ----- car parts ----- */
+const PARTS = {
+  bonnet: { br: "bonnet", am: "hood", nl: "motorkap", df: "the metal cover over the engine", d: "ext", x: 190, y: 180 },
+  windscreen: { br: "windscreen", am: "windshield", nl: "voorruit", df: "the big window at the front", d: "ext", x: 352, y: 124 },
+  wipers: { br: "windscreen wipers", am: "windshield wipers", nl: "ruitenwissers", df: "they clean the front window when it rains", d: "ext", x: 322, y: 166 },
+  roof: { br: "roof", am: "roof", nl: "dak", df: "the top of the car", d: "ext", x: 505, y: 80 },
+  mirror: { br: "wing mirror", am: "side mirror", nl: "zijspiegel", df: "the mirror on the outside of the door (also: sideview mirror)", d: "ext", x: 268, y: 150 },
+  handle: { br: "door handle", am: "door handle", nl: "deurklink", df: "you pull it to open the door", d: "ext", x: 467, y: 196 },
+  headlight: { br: "headlight", am: "headlight", nl: "koplamp", df: "the big front light", d: "ext", x: 86, y: 198 },
+  indicator: { br: "indicator", am: "turn signal", nl: "richtingaanwijzer (pinker)", df: "a flashing orange light: it shows you're going to turn", d: "ext", x: 66, y: 228 },
+  bumper: { br: "bumper", am: "bumper", nl: "bumper", df: "the bar at the front and back that protects the car", d: "ext", x: 92, y: 252 },
+  tyre: { br: "tyre", am: "tire", nl: "band", df: "the rubber part around the wheel", d: "ext", x: 172, y: 296 },
+  fuelcap: { br: "fuel cap", am: "gas cap", nl: "tankdop", df: "you open it to put petrol or diesel in", d: "ext", x: 652, y: 180 },
+  boot: { br: "boot", am: "trunk", nl: "koffer(bak)", df: "the space at the back for luggage", d: "ext", x: 905, y: 188 },
+  plate: { br: "number plate", am: "license plate", nl: "nummerplaat", df: "the plate with the car's registration number", d: "ext", x: 905, y: 232 },
+  exhaust: { br: "exhaust pipe", am: "tailpipe", nl: "uitlaat", df: "the pipe that releases gases from the engine", d: "ext", x: 846, y: 284 },
+  rearlight: { br: "rear light", am: "taillight", nl: "achterlicht", df: "the red light at the back", d: "ext", x: 843, y: 166 },
+  wheel: { br: "steering wheel", am: "steering wheel", nl: "stuur", df: "you turn it to change direction", d: "int", x: 207, y: 247 },
+  horn: { br: "horn", am: "horn", nl: "claxon", df: "you press it to make a loud warning sound", d: "int", x: 280, y: 320 },
+  dash: { br: "dashboard", am: "dashboard", nl: "dashboard", df: "the panel where you see your speed and warning lights", d: "int", x: 372, y: 186 },
+  rearview: { br: "rear-view mirror", am: "rearview mirror", nl: "binnenspiegel", df: "the mirror in the middle of the windscreen", d: "int", x: 530, y: 36 },
+  gear: { br: "gear stick", am: "stick shift", nl: "versnellingspook", df: "you move it to change gear", d: "int", x: 530, y: 392 },
+  handbrake: { br: "handbrake", am: "parking brake", nl: "handrem", df: "the brake you pull up when you park", d: "int", x: 664, y: 428 },
+  pedals: { br: "pedals", am: "pedals", nl: "pedalen", df: "clutch, brake and accelerator: you press them with your feet", d: "int", x: 276, y: 462 },
+  glovebox: { br: "glove compartment", am: "glove box", nl: "handschoenenkastje", df: "a small cupboard in front of the passenger", d: "int", x: 845, y: 310 },
+  airbag: { br: "airbag", am: "airbag", nl: "airbag", df: "a bag that fills with air in a crash to protect you", d: "int", x: 850, y: 220 },
+  ignition: { br: "ignition", am: "ignition", nl: "contact(slot)", df: "where you start the engine (key or button)", d: "int", x: 420, y: 285 },
+  gps: { br: "sat nav", am: "GPS", nl: "gps / navigatie", df: "the screen that shows you the way", d: "int", x: 530, y: 214 },
+  heater: { br: "heater", am: "heater", nl: "verwarming", df: "it warms the car and stops the windows fogging up", d: "int", x: 530, y: 312 },
+  radio: { br: "radio", am: "radio", nl: "radio", df: "for music, news and traffic information", d: "int", x: 530, y: 273 }
+};
+const pname = k => { const p = PARTS[k]; return p.br === p.am ? p.br : p.br + " / " + p.am; };
+const EXT = Object.keys(PARTS).filter(k => PARTS[k].d === "ext");
+const INT = Object.keys(PARTS).filter(k => PARTS[k].d === "int");
+
+/* ----- glossary for reading ----- */
+const GLOSS = {
+  "warning light": ["a small light on the dashboard that tells you there is a problem", "waarschuwingslampje"],
+  "authorities": ["the people or organisations with official power, e.g. the police or government", "overheid, autoriteiten"],
+  "fine": ["money you must pay because you broke a rule", "boete"],
+  "beware": ["be careful!", "pas op"],
+  "sip": ["a very small amount of a drink", "slokje"],
+  "puddle": ["a small pool of rainwater on the road", "plas"],
+  "splash": ["to make water fly onto someone", "bespatten"],
+  "pavement": ["the path next to the road where people walk (US: sidewalk)", "stoep, voetpad"],
+  "reduce": ["to make something smaller or less", "verminderen"],
+  "traffic jams": ["long lines of cars that move very slowly", "files"],
+  "barefoot": ["without shoes or socks", "blootsvoets"],
+  "compulsory": ["something you must do; it's the law", "verplicht"],
+  "zipper merging": ["when two lanes become one and cars take turns", "ritsen"],
+  "take turns": ["one after the other", "om beurten"],
+  "abroad": ["in another country", "in het buitenland"],
+  "fill up": ["to fill your tank completely with fuel", "voltanken"]
+};
+
+/* ----- tenses ----- */
+const TENSES = [
+  { n: "Present simple", f: "I drive · she drives · do you drive?", u: "habits, facts, rules", s: "always · usually · every day · never", e: "The light turns red, so you stop.", tl: "habit", nl: "Gewoontes, feiten en regels. Vergeet de -s niet bij he/she/it: she drives." },
+  { n: "Present continuous", f: "am / is / are + -ing", u: "happening now, or temporary", s: "now · at the moment · Look!", e: "Look! That van is parking on the pavement.", tl: "now", nl: "Iets wat NU bezig is of tijdelijk is." },
+  { n: "Past simple", f: "verb + -ed · irregular: drove, took, hit", u: "finished action at a finished time", s: "yesterday · last week · in 2024 · … ago", e: "I passed my theory test last month.", tl: "past", nl: "Afgelopen handeling op een afgelopen tijdstip. Signaalwoord yesterday/ago → past simple." },
+  { n: "Past continuous", f: "was / were + -ing", u: "action in progress in the past, often interrupted", s: "while · when · at 8 o'clock yesterday", e: "I was turning left when a cyclist appeared.", tl: "pastprog", nl: "Achtergrondhandeling in het verleden ('was aan het…'), vaak onderbroken door een korte handeling in de past simple." },
+  { n: "Present perfect", f: "have / has + past participle", u: "experience, result now, 'so far' (no exact time)", s: "ever · never · already · yet · just · so far", e: "I've had twelve lessons so far.", tl: "pp", nl: "Verleden met een link naar nu, zonder precies tijdstip. Noem je wél een tijdstip (yesterday, in 2023)? Dan past simple!" },
+  { n: "Present perfect continuous", f: "have / has been + -ing", u: "started in the past and still going on; how long?", s: "for · since · how long · all morning", e: "I've been learning to drive since September.", tl: "ppc", nl: "Begon in het verleden en is nog bezig. 'Ik leer al sinds september' = I've been learning since September (NIET: I learn since)." },
+  { n: "Used to", f: "used to + infinitive", u: "past habit or state that isn't true now", s: "when I was young · in the past", e: "My grandpa used to drive without a seatbelt.", tl: "usedto", nl: "Vroeger wel, nu niet meer. Ontkenning: didn't use to." },
+  { n: "Will", f: "will + infinitive", u: "prediction, promise, offer, quick decision", s: "I think · probably · in 2040", e: "Self-driving cars will change everything.", tl: "will", nl: "Voorspelling (mening), belofte of beslissing op het moment zelf: I'll help you!" },
+  { n: "Going to", f: "am / is / are going to + infinitive", u: "plan you already have; prediction with evidence", s: "I've decided · Look at…!", e: "I'm going to buy a small car.", tl: "goingto", nl: "Een plan dat al vastligt in je hoofd, of iets wat je nu al ziet aankomen." },
+  { n: "Present continuous (future)", f: "am / is / are + -ing + future time", u: "fixed arrangement — it's in the diary", s: "tomorrow · next Friday at 9", e: "I'm taking my practical test next Friday.", tl: "arr", nl: "Een vaste afspraak in je agenda (datum en uur liggen vast)." }
+];
+
+/* ----- exercises ----- */
+const E = {};
+function ex(d) { E[d.id] = d; return d.id; }
+
+/* STATION 1 */
+ex({ id: "1.1", st: 1, type: "label", title: "Label the outside of the car", lpd: "LPD 8", diag: "ext",
+  instr: "Look at the numbers on the car. Choose the right word for each number. You'll see the British and American word together.",
+  nl: "Kies bij elk nummer het juiste onderdeel. Tip: bekijk eerst het 'Learn'-gedeelte hierboven en klik op de bolletjes.", spots: EXT });
+ex({ id: "1.2", st: 1, type: "label", title: "Label the cockpit", lpd: "LPD 8", diag: "int",
+  instr: "Now sit in the driver's seat. Choose the right word for each number.",
+  nl: "Dit is het zicht vanuit de bestuurdersstoel. Kies bij elk nummer het juiste woord.", spots: INT });
+ex({ id: "1.3", st: 1, type: "match", title: "British or American?", lpd: "LPD 8",
+  instr: "Click a British word, then click its American partner.",
+  nl: "Klik eerst links op een Brits woord en dan rechts op het Amerikaanse woord met dezelfde betekenis. Klik opnieuw om een koppeling ongedaan te maken.",
+  heads: ["🇬🇧 British English", "🇺🇸 American English"],
+  pairs: [["boot", "trunk"], ["bonnet", "hood"], ["tyre", "tire"], ["windscreen", "windshield"], ["number plate", "license plate"], ["petrol", "gas"], ["motorway", "highway"], ["car park", "parking lot"]] });
+ex({ id: "1.4", st: 1, type: "gap", title: "Parts in context", lpd: "LPD 8",
+  instr: "Complete the sentences with the right car part. Two words are extra.",
+  nl: "Lees de hele zin voor je kiest. Twee woorden in de lijst blijven over.",
+  bank: ["windscreen wipers", "boot", "bonnet", "number plate", "horn", "seatbelt", "indicator", "handbrake", "glove compartment", "exhaust pipe", "roof", "bumper"],
+  lines: ["I can't see a thing — switch on the {}! It's pouring.", "Put the shopping bags in the {}; there's plenty of room.", "Before a long trip, my dad always checks the oil under the {}.", "The speed camera took a photo, so the police could read our {}.", "Press the {} if a pedestrian doesn't see you — but only if it's necessary.", "Always fasten your {} before you start the engine.", "Use the {} to tell other drivers that you're turning left.", "On a hill, pull up the {} so the car doesn't roll back.", "Keep your car documents in the {}.", "Grey smoke is coming out of the {}. That's not a good sign!"],
+  gaps: [["windscreen wipers"], ["boot"], ["bonnet"], ["number plate"], ["horn"], ["seatbelt"], ["indicator"], ["handbrake"], ["glove compartment"], ["exhaust pipe"]] });
+
+/* STATION 2 */
+const VERBS = [
+  ["🚦", "pull away", "start moving from a stop", "vertrekken, wegrijden"], ["↪️", "indicate", "show which way you're going to turn", "richting aangeven"],
+  ["🚗", "overtake", "pass a slower vehicle", "inhalen"], ["⚠️", "give way", "let other traffic go first (US: yield)", "voorrang verlenen"],
+  ["🔀", "merge", "join another lane of traffic", "invoegen"], ["🛑", "brake", "slow down or stop with the pedal", "remmen"],
+  ["⚡", "accelerate", "go faster", "versnellen, gas geven"], ["⚙️", "change gear", "move the gear stick to another gear", "schakelen"],
+  ["👀", "check your blind spot", "look over your shoulder before you move", "dode hoek controleren"], ["🅿️", "pull over", "stop at the side of the road", "aan de kant gaan staan"],
+  ["⏪", "reverse", "drive backwards", "achteruitrijden"], ["💥", "stall", "the engine stops suddenly by accident", "de motor laten afslaan"],
+  ["🔄", "take the second exit", "leave a roundabout at the second road", "de tweede afslag nemen"], ["🐢", "slow down", "go less fast", "vertragen"]
+];
+ex({ id: "2.1", st: 2, type: "match", title: "What does the instructor mean?", lpd: "LPD 8",
+  instr: "Match each driving verb with its meaning.",
+  nl: "Koppel elk werkwoord aan de juiste uitleg. Gebruik de woordkaartjes hierboven als je twijfelt.",
+  heads: ["Verb", "Meaning"],
+  pairs: [["overtake", "pass a slower vehicle"], ["give way", "let other traffic go first"], ["stall", "the engine stops suddenly by accident"], ["merge", "join a lane of traffic"], ["pull over", "stop at the side of the road"], ["indicate", "show which way you're going to turn"], ["reverse", "drive backwards"], ["accelerate", "go faster"]] });
+ex({ id: "2.2", st: 2, type: "order", title: "Pulling away from the kerb", lpd: "LPD 8 · 9",
+  instr: "Put the instructor's steps in the right order. Drag the steps or use the arrows.",
+  nl: "Zet de stappen in de juiste volgorde: sleep ze of gebruik de pijltjes. Denk aan de echte rijles!",
+  steps: ["Fasten your seatbelt and adjust your mirrors.", "Start the engine.", "Press the clutch and select first gear.", "Check your mirrors and your blind spot.", "Indicate right.", "Release the handbrake and pull away slowly."] });
+ex({ id: "2.3", st: 2, type: "order", title: "Taking a roundabout", lpd: "LPD 8 · 9",
+  instr: "Put the steps for a roundabout in the right order.",
+  nl: "Hoe neem je veilig een rotonde? Zet de stappen in de juiste volgorde.",
+  steps: ["Slow down as you approach the roundabout.", "Choose the correct lane.", "Give way to traffic that is already on the roundabout.", "Enter when there is a safe gap.", "Indicate before you take your exit.", "Leave the roundabout and check your mirror."] });
+ex({ id: "2.4", st: 2, type: "gap", title: "Instructor commands", lpd: "LPD 9",
+  instr: "Complete the instructor's commands (imperatives). Use each verb once.",
+  nl: "Een instructeur gebruikt de gebiedende wijs (imperative): het werkwoord zonder 'to'. Negatief: Don't + werkwoord.",
+  bank: ["slow", "overtake", "check", "change", "indicate", "give", "reverse", "pull"],
+  lines: ["There's a school ahead — {} down, please.", "Don't {} here! You can't see what's coming round the bend.", "Before you change lanes, {} your blind spot.", "The engine is screaming — {} gear!", "{} left now: the driver behind you needs to know.", "There's a triangle sign. {} way to the traffic on the main road.", "Good. Now {} into that parking space between the two vans.", "We've finished. {} over next to the bakery, please."],
+  gaps: [["slow"], ["overtake"], ["check"], ["change"], ["indicate"], ["give"], ["reverse"], ["pull"]] });
+
+/* STATION 3 */
+function parkSVG(t, w = 220, h = 120) {
+  const car = (x, y, rw, rh, rot, me) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-rw / 2}" y="${-rh / 2}" width="${rw}" height="${rh}" rx="6" fill="${me ? "#2dd4bf" : "#3a4a5d"}" stroke="${me ? "#0b3b35" : "#536579"}" stroke-width="2"/><rect x="${-rw / 2 + rw * .18}" y="${-rh / 2 + 4}" width="${rw * .26}" height="${rh - 8}" rx="3" fill="${me ? "#0b3b35" : "#1f2a37"}" opacity=".7"/></g>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="parking diagram"><rect width="${w}" height="${h}" fill="#0b1118"/>`;
+  if (t === "perp") { s += `<rect x="0" y="0" width="${w}" height="14" fill="#2a3646"/>`; for (let i = 0; i <= 5; i++) s += `<line x1="${10 + i * 40}" y1="14" x2="${10 + i * 40}" y2="76" stroke="#e6edf4" stroke-width="2"/>`;[0, 1, 3, 4].forEach(i => s += car(30 + i * 40, 46, 26, 52, 0, false)); s += car(110, 46, 26, 52, 0, true); }
+  if (t === "par") { s += `<rect x="0" y="${h - 22}" width="${w}" height="22" fill="#2a3646"/><line x1="0" y1="${h - 22}" x2="${w}" y2="${h - 22}" stroke="#8796a8" stroke-width="3"/>`;[30, 190].forEach(x => s += car(x, h - 38, 56, 26, 0, false)); s += car(110, h - 38, 56, 26, 0, true); s += `<line x1="0" y1="40" x2="${w}" y2="40" stroke="#f5a524" stroke-dasharray="10 8" stroke-width="2"/>`; }
+  if (t === "ang") { s += `<rect x="0" y="0" width="${w}" height="14" fill="#2a3646"/>`; for (let i = 0; i <= 5; i++) s += `<line x1="${i * 40}" y1="14" x2="${i * 40 + 36}" y2="76" stroke="#e6edf4" stroke-width="2"/>`;[0, 1, 3].forEach(i => s += car(38 + i * 40, 46, 24, 50, -30, false)); s += car(118, 46, 24, 50, -30, true); }
+  if (t === "yellow") { s += `<rect x="0" y="${h - 22}" width="${w}" height="22" fill="#2a3646"/><line x1="0" y1="${h - 30}" x2="${w}" y2="${h - 30}" stroke="#facc15" stroke-width="3"/><line x1="0" y1="${h - 36}" x2="${w}" y2="${h - 36}" stroke="#facc15" stroke-width="3"/>`; }
+  return s + "</svg>";
+}
+const PARKV = [["🅿️", "parking space / bay", "a place where one car can park", "parkeerplaats"], ["🧱", "kerb (US: curb)", "the edge of the pavement", "stoeprand"], ["🏢", "car park (US: parking lot)", "a large area or building for parking", "parking"], ["🎫", "pay and display", "buy a ticket and put it behind your windscreen", "betalend parkeren met ticket"], ["⏱️", "parking meter", "a machine where you pay for parking", "parkeermeter"], ["〰️", "double yellow lines", "UK: no parking at any time", "dubbele gele lijn: parkeerverbod"], ["♿", "disabled bay", "only for drivers with a blue badge", "parkeerplaats voor personen met een handicap"], ["💸", "parking fine / ticket", "money you pay for parking in the wrong place", "parkeerboete"], ["🚛", "tow away", "take a car away with a truck", "wegslepen"], ["⬅️", "reverse into a space", "park by driving backwards", "achteruit inparkeren"]];
+ex({ id: "3.1", st: 3, type: "match", title: "Which parking is which?", lpd: "LPD 8",
+  instr: "Match the words with the pictures and meanings. Your car is the teal one.",
+  nl: "Perpendicular = haaks (90°), parallel = evenwijdig met de stoep (langs de stoep), angle = schuin.",
+  heads: ["Word", "Picture / meaning"],
+  pairs: [["perpendicular parking", parkSVG("perp"), "picture: cars at 90° in bays"], ["parallel parking", parkSVG("par"), "picture: cars in a line along the kerb"], ["angle parking", parkSVG("ang"), "picture: cars parked at an angle"], ["double yellow lines", parkSVG("yellow"), "picture: two yellow lines at the kerb"], ["pay and display", "Buy a ticket at the machine and put it behind your windscreen."], ["disabled bay", "Only drivers with a blue badge can park here."]] });
+ex({ id: "3.2", st: 3, type: "order", title: "Parallel parking step by step", lpd: "LPD 8",
+  instr: "Put the steps for parallel parking in the right order.",
+  nl: "Inparkeren langs de stoep: zet de stappen in de juiste volgorde.",
+  steps: ["Find a space that is about one and a half times the length of your car.", "Pull up next to the car in front of the space and indicate.", "Check your mirrors and blind spot, then select reverse gear.", "Reverse slowly and turn the steering wheel fully towards the kerb.", "When the car is at about 45°, straighten the wheels and keep reversing.", "Steer away from the kerb, straighten up and stop."] });
+ex({ id: "3.3", st: 3, type: "mc", title: "Read the parking notice", lpd: "LPD 2",
+  instr: "Read the notice above. Choose the right answer.",
+  nl: "Je hoeft niet elk woord te begrijpen: zoek gericht naar de informatie die je nodig hebt (scannen).",
+  qs: [
+    { q: "It's Sunday, 3 p.m. Do you need a ticket?", o: ["Yes, for two hours.", "No, parking is free on Sundays.", "Only on the high street.", "Yes, a blue badge."], a: 1 },
+    { q: "You park at 10.00 on a Tuesday. When must you leave at the latest?", o: ["11.00", "12.00", "18.00", "You can stay all day."], a: 1 },
+    { q: "You get a fine for parking on double yellow lines. You pay after 10 days. How much do you pay?", o: ["£70", "£35", "£14", "Nothing"], a: 1 },
+    { q: "Who can park for free for up to three hours?", o: ["Everybody on Saturdays", "Blue badge holders in marked bays", "Electric cars", "Delivery vans"], a: 1 },
+    { q: "You leave the car park after two hours. When can you come back?", o: ["Immediately", "After 30 minutes", "After one hour", "The next day"], a: 2 }
+  ] });
+
+/* STATION 4 */
+ex({ id: "4.1", st: 4, type: "match", title: "Meaning → modal", lpd: "LPD 9",
+  instr: "Match each meaning with the right modal verb.",
+  nl: "Let op het verschil: mustn't = mag niet (verboden) — don't have to = hoeft niet (niet nodig).",
+  heads: ["Meaning", "Modal"],
+  pairs: [["strong obligation / rule", "must / have to"], ["prohibition (not allowed)", "mustn't"], ["no obligation (not necessary)", "don't have to"], ["advice", "should"], ["ability", "can"], ["possibility (not sure)", "might"]] });
+ex({ id: "4.2", st: 4, type: "gap", title: "Rules, advice and ability", lpd: "LPD 9",
+  instr: "Choose the best modal verb. Sometimes two answers are possible.",
+  nl: "Vraag jezelf af: is het een regel, een verbod, niet nodig, een advies of een kunnen?",
+  bank: ["must", "mustn't", "have to", "don't have to", "should", "shouldn't", "can", "can't"],
+  lines: ["In Belgium, you {} wear a seatbelt — it's the law, also in the back seat.", "You {} drive after drinking alcohol. It's dangerous and illegal.", "With an automatic car, you {} use a clutch — there isn't one!", "On a long trip, you {} take a break every two hours. It's good advice.", "You {} park on a pedestrian crossing.", "My little sister is twelve, so she {} drive a car yet.", "You {} leave your keys in the car when you go into a shop. Someone could steal it.", "Can you help me? I {} park this van — it's too big for me!", "You {} pay for parking in this street on Sundays. It's free.", "If you feel tired, you {} stop and have a coffee."],
+  gaps: [["must", "have to"], ["mustn't", "can't"], ["don't have to"], ["should"], ["mustn't", "can't"], ["can't"], ["shouldn't"], ["can't"], ["don't have to"], ["should"]] });
+ex({ id: "4.3", st: 4, type: "gap", title: "Detective driver: possibility & deduction", lpd: "LPD 9",
+  instr: "Are you sure (yes or no) or not sure? Choose must, can't or might.",
+  nl: "must = je bent zeker dat het WAAR is · can't = je bent zeker dat het NIET waar is · might = misschien.",
+  bank: ["must", "can't", "might"],
+  lines: ["The driver in front is driving very slowly and looking at the house numbers. He {} be looking for an address.", "That's a brand-new Ferrari. It {} be cheap!", "I'm not sure why the traffic is so slow. There {} be roadworks ahead.", "Her car has an L-plate. She {} be a learner driver.", "He only got his licence yesterday. He {} be an experienced driver.", "Take an umbrella — it {} rain later."],
+  gaps: [["must"], ["can't"], ["might"], ["must"], ["can't"], ["might"]] });
+ex({ id: "4.4", st: 4, type: "open", title: "Rules for the perfect passenger", lpd: "LPD 3 · 9",
+  instr: "Write rules for passengers in your car. Use must, mustn't, should and don't have to.",
+  nl: "Schrijf eigen regels voor wie bij jou in de auto zit. Gebruik minstens 3 verschillende modale werkwoorden.",
+  prompts: ["Rule 1 (must):", "Rule 2 (mustn't):", "Rule 3 (should / shouldn't):", "Rule 4 (don't have to):"] });
+
+/* STATION 5 */
+const BAYS = ["Present simple", "Present continuous", "Past simple", "Past continuous", "Present perfect", "Present perfect continuous", "Used to"];
+ex({ id: "5.1", st: 5, type: "sort", title: "Park the sentence in the right tense bay", lpd: "LPD 9",
+  instr: "Which tense is it? Click the right bay for each sentence.",
+  nl: "Kijk naar de werkwoordsvorm (was + -ing? have + voltooid deelwoord?) én naar de signaalwoorden.",
+  bins: BAYS,
+  items: [["My mum drives to work every morning.", 0], ["Shh! I'm trying to concentrate on the road.", 1], ["We stopped at a petrol station on the way to the coast.", 2], ["I was checking my mirror when the car in front braked.", 3], ["I've never driven on a motorway.", 4], ["She's been practising parallel parking for two hours.", 5], ["People used to drive without seatbelts in the 1960s.", 6], ["The engine stalls if you release the clutch too fast.", 0], ["It was raining heavily, so everybody was driving slowly.", 3], ["Have you passed your theory test yet?", 4]] });
+ex({ id: "5.2", st: 5, type: "gap", para: true, title: "Noor's blog: my driving test disaster", lpd: "LPD 9",
+  instr: "Put the verbs in the correct tense. Read the whole text first!",
+  nl: "Zoek signaalwoorden: since, so far, last Friday, while, now, usually, next month… Contracties (I've, I'm) mag je gebruiken.",
+  lines: ["Hi, I'm Noor! I {} to drive since last September — that's almost four months now. So far I {} eighteen lessons. Last Friday I {} my practical test. While I {} for the examiner, my hands {}. Everything {} well at first. But when we {} around a big roundabout, a delivery van suddenly {} in front of me. I {} hard and the car {}. The examiner {} a word! Now I {} in my room and I {} this blog. My instructor usually {} that mistakes are normal, so I {} the test again next month — the date is already booked!"],
+  gaps: [{ a: ["have been learning"], h: "learn" }, { a: ["have had"], h: "have" }, { a: ["took"], h: "take" }, { a: ["was waiting"], h: "wait" }, { a: ["were shaking", "shook"], h: "shake" }, { a: ["went"], h: "go" }, { a: ["were driving"], h: "drive" }, { a: ["cut"], h: "cut" }, { a: ["braked"], h: "brake" }, { a: ["stalled"], h: "stall" }, { a: ["did not say"], h: "not say" }, { a: ["am sitting"], h: "sit" }, { a: ["am writing"], h: "write" }, { a: ["says"], h: "say" }, { a: ["am taking", "am going to take"], h: "take" }] });
+ex({ id: "5.3", st: 5, type: "gap", para: true, title: "Dashcam report: past simple or past continuous?", lpd: "LPD 9",
+  instr: "A driver describes what the dashcam filmed. Choose the right form.",
+  nl: "Past continuous = de achtergrond (was aan het…). Past simple = de korte, plotse handeling.",
+  lines: ["At 8.15 yesterday I {} to school. It {} and the roads were wet. While I {} at the traffic lights, I {} a cat on the pavement. Suddenly the light {} green. I {} away slowly — luckily, because at that moment a scooter {} across the junction! The rider {} on his phone."],
+  gaps: [{ a: ["was driving"], o: ["drove", "was driving"] }, { a: ["was raining"], o: ["rained", "was raining"] }, { a: ["was waiting"], o: ["waited", "was waiting"] }, { a: ["noticed"], o: ["noticed", "was noticing"] }, { a: ["turned"], o: ["turned", "was turning"] }, { a: ["pulled"], o: ["pulled", "was pulling"] }, { a: ["shot"], o: ["shot", "was shooting"] }, { a: ["was talking"], o: ["talked", "was talking"] }] });
+ex({ id: "5.4", st: 5, type: "gap", title: "My driving log: present perfect or past simple?", lpd: "LPD 9",
+  instr: "Choose the right form. Look for time words!",
+  nl: "Exact tijdstip in het verleden (last week, in 2023, yesterday) → past simple. Ervaring / tot nu toe / nog bezig → present perfect (continuous).",
+  lines: ["I {} twelve lessons so far.", "My first lesson {} in October.", "I {} three times last week.", "I {} on a motorway.", "{} a flat tyre?", "My brother {} his test in 2023.", "Oh no! I {} Dad's bumper!", "We {} to the test centre yesterday to check the route.", "I {} reversing for an hour and my neck hurts!", "She {} since 7 a.m. — she really needs a break."],
+  gaps: [{ a: ["have had"], o: ["have had", "had"] }, { a: ["was"], o: ["has been", "was"] }, { a: ["stalled"], o: ["have stalled", "stalled"] }, { a: ["have never driven"], o: ["have never driven", "never drove"] }, { a: ["Have you ever had"], o: ["Have you ever had", "Did you ever have"] }, { a: ["passed"], o: ["has passed", "passed"] }, { a: ["have just scratched"], o: ["have just scratched", "just scratched"] }, { a: ["went"], o: ["have been", "went"] }, { a: ["have been practising"], o: ["have been practising", "practised"] }, { a: ["has been driving"], o: ["has been driving", "drove"] }] });
+ex({ id: "5.5", st: 5, type: "gap", title: "Test day plans: will, going to or present continuous?", lpd: "LPD 9",
+  instr: "Choose the best future form.",
+  nl: "will = voorspelling/belofte/spontaan · going to = plan of je ziet het al aankomen · present continuous = vaste afspraak.",
+  lines: ["I've decided: I {} a second-hand Polo next year.", "My practical test is booked: I {} it on Friday at 9 a.m.", "That bag looks heavy. I {} it to the car for you!", "Look at that driver on his phone! He {} into the car in front!", "I think most cars {} themselves in 2040.", "Don't worry, Dad. I promise I {} careful with your car.", "We {} to the coast on Saturday — Mum has already booked the hotel.", "Slow down! The light {} red."],
+  gaps: [{ a: ["am going to buy"], o: ["will buy", "am going to buy", "am buying"] }, { a: ["am taking", "am going to take"], o: ["will take", "am going to take", "am taking"] }, { a: ["will carry"], o: ["will carry", "am going to carry", "am carrying"] }, { a: ["is going to crash"], o: ["will crash", "is going to crash", "crashes"] }, { a: ["will drive"], o: ["will drive", "are driving", "drive"] }, { a: ["will be"], o: ["will be", "am being", "am"] }, { a: ["are driving", "are going to drive"], o: ["will drive", "are going to drive", "are driving"] }, { a: ["is going to turn"], o: ["will turn", "is going to turn", "is turning"] }] });
+ex({ id: "5.6", st: 5, type: "errfix", title: "Fix the instructor's notes", lpd: "LPD 9",
+  instr: "Each sentence has ONE wrong word. Click it, then type the correct form (1 point for the word, 1 point for the correction).",
+  nl: "Klik op het foute woord en typ de juiste vorm. Soms heb je twee woorden nodig voor de verbetering (bv. 'are driving').",
+  items: [["Yesterday you forgetted to check your blind spot.", 2, ["forgot"]], ["You drive much too fast at the moment — slow down!", 1, ["are driving"]], ["You stalled the car three times since we started.", 1, ["have stalled"]], ["While you was reversing, you hit the bin.", 2, ["were"]], ["I am teaching driving for twenty years.", 1, ["have been", "have been teaching"]], ["My first car use to be a red Fiat.", 3, ["used"]]] });
+ex({ id: "5.7", st: 5, type: "open", title: "Your driving story", lpd: "LPD 3 · 9",
+  instr: "Write about yourself and driving. Use the tense in brackets.",
+  nl: "Schrijf over jezelf. Heb je nog geen les gehad? Schrijf dan over een fietstocht, een rit met je ouders of verzin iets.",
+  prompts: ["Something I have already done / never done (present perfect):", "A funny or scary moment in a car or on a bike (past simple + past continuous):", "My plans for my licence (going to / present continuous):", "My prediction about cars in 2040 (will / might):"] });
+
+/* STATION 6 */
+ex({ id: "6.1", st: 6, type: "mc", title: "Comprehension", lpd: "LPD 1 · 2 · 8 · 9",
+  instr: "Read the article. Choose the right answer.",
+  nl: "Vraag 1 gaat over de hoofdgedachte, de andere vragen over details. Zoek het juiste stukje terug in de tekst. Klik op onderlijnde woorden voor uitleg.",
+  qs: [
+    { q: "What is the main purpose of the article?", o: ["to explain how to pass a driving test", "to show that traffic laws can be very different and surprising in other countries", "to prove that German drivers are the best", "to advertise self-driving cars"], a: 1 },
+    { q: "Why can running out of fuel on the Autobahn lead to a fine?", o: ["Because fuel is cheap in Germany.", "Because Jasper drove too fast.", "Because stopping there is dangerous and it's seen as the driver's own fault.", "Because foreign cars aren't allowed on the Autobahn."], a: 2 },
+    { q: "Which of these is NOT allowed for drivers in Cyprus?", o: ["listening to the radio", "drinking a bottle of water", "wearing sunglasses", "using the indicator"], a: 1 },
+    { q: "The Japanese law about puddles shows that…", o: ["Japan has a lot of rain.", "pedestrians must walk on the road.", "politeness is very important in Japan.", "cars must be washed every week."], a: 2 },
+    { q: "In Russia, what is the real problem with a very dirty car?", o: ["It uses more fuel.", "The police can't read the number plate.", "It's bad for the engine.", "It can't go through a speed camera."], a: 1 },
+    { q: "In Manila, what decides when you can drive?", o: ["your age", "the colour of your car", "the last number on your number plate", "the weather"], a: 2 },
+    { q: "\"Driving barefoot is illegal in the UK.\" According to the article, this is…", o: ["true.", "a myth.", "only true in summer.", "only true for learner drivers."], a: 1 },
+    { q: "What does compulsory mean in the Belgian section?", o: ["forbidden", "something you must do", "dangerous", "something you can choose"], a: 1 },
+    { q: "\"I've been reading about other strange traffic laws.\" Why does the writer use this tense?", o: ["It's a finished action at a finished time.", "It's an activity that started in the past and is still going on.", "It's a fixed arrangement in the future.", "It's a habit that isn't true any more."], a: 1 },
+    { q: "Which sentence from the article is a prediction about the future?", o: ["They made it — just.", "A robot car will never run out of fuel by accident.", "Japan takes politeness very seriously.", "Visitors are often surprised by two of our rules."], a: 1 }
+  ] });
+ex({ id: "6.2", st: 6, type: "mc", title: "Law or myth?", lpd: "LPD 2",
+  instr: "According to the article, is the statement true or false?",
+  nl: "Ga terug naar de tekst en controleer elke uitspraak.",
+  qs: [
+    { q: "In Thailand, men must wear a shirt when they drive.", o: ["True", "False"], a: 0 },
+    { q: "In the UK, the law says you must wear shoes when you drive.", o: ["True", "False"], a: 1 },
+    { q: "Running out of fuel on the German Autobahn can cost you money.", o: ["True", "False"], a: 0 },
+    { q: "In Cyprus, you may drink water while you're driving.", o: ["True", "False"], a: 1 },
+    { q: "In Belgium, cyclists can never ride against the traffic in a one-way street.", o: ["True", "False"], a: 1 }
+  ] });
+ex({ id: "6.3", st: 6, type: "open", title: "Belgium vs the world", lpd: "LPD 6 · 3",
+  instr: "Answer in 3–4 sentences. Use at least one modal verb and two different tenses.",
+  nl: "Vergelijk: welke regel uit de tekst zou nuttig zijn in België? Welke Belgische regel zou een Brit of Amerikaan verrassen? Waarom?",
+  prompts: ["Which law from the article would be useful in Belgium? Why?", "Which Belgian traffic rule would surprise a British or American driver? Why?"] });
+
+/* STATION 7 */
+const VIDEOS = [
+  { src: "British Council · LearnEnglish Teens", t: "Past simple: Alfie's driving test", d: "A short grammar video. Alfie took his driving test for the second time… did he pass? Watch, then do the exercises on the site.", u: "https://learnenglishteens.britishcouncil.org/grammar/a1-a2-grammar/past-simple-regular-verbs", g: "Past simple" },
+  { src: "British Council · LearnEnglish Teens", t: "Learning to drive: everything you need to know", d: "Molly, a British YouTuber, explains how you learn to drive in the UK: provisional licence, lessons, theory and practical test.", u: "https://learnenglishteens.britishcouncil.org/study-break/youtubers/learning-drive-everything-you-need-know", g: "Listening · culture" },
+  { src: "British Council · LearnEnglish", t: "Word on the Street: Transport & Travel (present perfect)", d: "Rob the teacher uses travel and transport to explain the present perfect for experiences.", u: "https://learnenglish.britishcouncil.org/general-english/video-series/word-street/wots-transport-travel/transport-travel-scene-1-language", g: "Present perfect" },
+  { src: "engVid", t: "Present perfect or past simple?", d: "A clear video lesson with tips on when to use each tense, followed by a quiz.", u: "https://engvid.com/present-perfect-or-past-simple", g: "PP vs past simple" },
+  { src: "Your worksheet · Genially", t: "Modal verbs game", d: "The game from your 'Modal verbs – driving' worksheet: pick 5 numbers, study the picture and write a sentence with the modal.", u: "https://view.genially.com/61ed9b7f6b85b90013223eef", g: "Modals" },
+  { src: "YouTube search", t: "More grammar videos", d: "Extra practice: search results for driving-themed tense videos (past continuous, future forms).", u: "https://www.youtube.com/results?search_query=past+simple+past+continuous+driving+english+lesson", g: "Extra" }
+];
+ex({ id: "7.1", st: 7, type: "open", title: "Viewing tasks", lpd: "LPD 1 · 2 · 6",
+  instr: "Watch at least two videos and answer the matching question(s). Your answers go into your PDF.",
+  nl: "Kijk minstens twee video's. Je mag ondertitels aanzetten. Noteer eerst kernwoorden en schrijf daarna volzinnen.",
+  prompts: ["Alfie's driving test: Why did Alfie fail his test — twice? Answer in 2–3 sentences in the past simple.", "Learning to drive (Molly): Write down two differences between learning to drive in the UK and in Belgium.", "Word on the Street: Write two sentences about your own travel experiences with the present perfect (ever / never).", "engVid: Explain the difference between the present perfect and the past simple in your own words + give one driving example of each.", "Modal verbs game: Write the 5 sentences you made with the modal verbs."] });
+
+/* STATION 8 */
+ex({ id: "8.1", st: 8, type: "open", title: "Prep sheet", lpd: "LPD 3 · 5 · 10",
+  instr: "Prepare your part. Write key words or short sentences — don't write a full script!",
+  nl: "Noteer trefwoorden, geen volledige tekst. Zo spreek je vlotter en natuurlijker.",
+  prompts: ["Format (talk show / duo) and my role:", "My opinion + two reasons (use modals!):", "A story from the past (past simple + past continuous):", "My experience so far (present perfect / present perfect continuous):", "My plans and predictions (going to / present continuous / will / might):", "Two questions I will ask the others:"] });
+ex({ id: "8.2", st: 8, type: "check", title: "Tense & modal checklist", lpd: "LPD 9",
+  instr: "Tick what you used in your conversation. Aim for at least four tenses and four modals.",
+  nl: "Vink eerlijk aan wat je echt gebruikt hebt tijdens het gesprek.",
+  items: ["present simple", "present continuous", "past simple", "past continuous", "present perfect", "present perfect continuous", "used to", "will", "going to", "present continuous (future)", "at least 4 different modals", "I reacted to others at least twice"] });
+ex({ id: "8.3", st: 8, type: "rating", title: "Self-assessment", lpd: "LPD 3 · 5 · 10",
+  instr: "After your conversation: how well did it go? Be honest — your teacher will see this.",
+  nl: "Beoordeel jezelf eerlijk. Je leerkracht gebruikt dit als vertrekpunt voor feedback.",
+  cols: ["Confident", "Mostly", "Sometimes", "Not yet"],
+  rows: ["I used different tenses correctly to talk about the past, the present and the future.", "I used modals correctly (must/mustn't/should/can/might…) for rules, advice and possibility.", "I gave clear reasons for my opinion about licences and self-driving cars.", "I interacted well: I asked questions, reacted to others and kept the conversation going.", "I spoke clearly and smoothly, and I tried to self-correct when needed."] });
+
+/* STATION 9 */
+ex({ id: "9.1", st: 9, type: "mc", title: "Your English driving test", lpd: "LPD 8 · 9 · 1",
+  instr: "15 questions. You need 70% to get your full English driving licence. Only your first attempt counts!",
+  nl: "Neem je tijd. Lees elke vraag twee keer. Alleen je eerste poging telt voor de score.",
+  qs: [
+    { q: "What's the American word for boot?", o: ["hood", "trunk", "hold", "deck"], a: 1 },
+    { q: "Which pedal do you press to slow down or stop?", o: ["the clutch", "the accelerator", "the brake", "the handbrake"], a: 2 },
+    { q: "\"Don't ___ on a bend — you can't see what's coming.\"", o: ["pull over", "overtake", "merge", "give way"], a: 1 },
+    { q: "Cars parked in a line, next to the kerb, one behind the other: this is…", o: ["parallel parking", "angle parking", "perpendicular parking", "pay and display"], a: 0 },
+    { q: "\"You ___ pay — parking is free today.\"", o: ["mustn't", "don't have to", "can't", "shouldn't"], a: 1 },
+    { q: "\"You ___ use your phone while driving. It's illegal.\"", o: ["don't have to", "might", "mustn't", "should"], a: 2 },
+    { q: "\"That car has an L-plate. The driver ___ be a learner.\"", o: ["must", "can't", "should", "has to"], a: 0 },
+    { q: "\"I ___ twelve lessons so far.\"", o: ["had", "have had", "am having", "was having"], a: 1 },
+    { q: "\"I ___ along the ring road when the engine suddenly stopped.\"", o: ["drove", "have driven", "was driving", "am driving"], a: 2 },
+    { q: "\"She ___ her driving test in 2024.\"", o: ["has passed", "passed", "has been passing", "passes"], a: 1 },
+    { q: "\"We ___ for three hours — let's take a break.\"", o: ["are driving", "drove", "have been driving", "will drive"], a: 2 },
+    { q: "\"My test is booked: I ___ it next Tuesday at 10.\"", o: ["take", "took", "have taken", "am taking"], a: 3 },
+    { q: "\"Look at those black clouds! It ___ rain.\"", o: ["is going to", "rains", "has rained", "was raining"], a: 0 },
+    { q: "\"My grandpa ___ drive without a seatbelt, but now he always wears one.\"", o: ["uses to", "is used to", "used to", "was used"], a: 2 },
+    { q: "In the reading text, the Japanese puddle law is mainly about…", o: ["saving water", "politeness to pedestrians", "washing your car", "speed limits"], a: 1 }
+  ] });
+
+/* ---------- exercise helpers ---------- */
+const SCORED = ["label", "match", "gap", "mc", "order", "sort", "errfix"];
+function gapsOf(d) { return d.gaps.map(g => Array.isArray(g) ? { a: g } : g); }
+function maxOf(d) {
+  switch (d.type) {
+    case "label": return d.spots.length; case "match": return d.pairs.length; case "gap": return d.gaps.length;
+    case "mc": return d.qs.length; case "order": return d.steps.length; case "sort": return d.items.length; case "errfix": return d.items.length * 2;
+    default: return 0;
+  }
+}
+function norm(s) {
+  s = String(s || "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?,;:]+$/, "").trim();
+  s = s.replace(/\bwon't\b/g, "will not").replace(/\bcan't\b/g, "can not").replace(/\bcannot\b/g, "can not").replace(/n't\b/g, " not")
+    .replace(/'ve\b/g, " have").replace(/'m\b/g, " am").replace(/'re\b/g, " are").replace(/'ll\b/g, " will").replace(/'d\b/g, " would")
+    .replace(/\s+/g, " ").trim();
+  s = s.replace(/^(i|you|he|she|it|we|they)\s+/, "");
+  return s;
+}
+const okText = (given, acc) => given != null && String(given).trim() !== "" && acc.some(a => norm(a) === norm(given));
+const isScored = id => SCORED.includes(E[id].type);
+const exOfStation = n => Object.keys(E).filter(id => E[id].st === n);
+
+function grade(id) {
+  const d = E[id], r = X(id).resp; let items = [];
+  switch (d.type) {
+    case "label": items = d.spots.map((k, i) => r[i] === k); break;
+    case "match": items = d.pairs.map((p, i) => r[i] === i); break;
+    case "gap": items = gapsOf(d).map((g, i) => okText(r[i], g.a)); break;
+    case "mc": items = d.qs.map((q, i) => r[i] === q.a); break;
+    case "order": { const o = r.order || []; items = d.steps.map((s, i) => o[i] === i); break; }
+    case "sort": items = d.items.map((it, i) => r[i] === it[1]); break;
+    case "errfix": d.items.forEach((it, i) => { const v = r[i] || {}; items.push(v.tok === it[1]); items.push(okText(v.fix, it[2])); }); break;
+  }
+  return { score: items.filter(Boolean).length, max: items.length, items };
+}
+
+/* ---------- station state ---------- */
+function exDone(id) {
+  const d = E[id], x = S.ex[id];
+  if (isScored(id)) return !!(x && x.first);
+  if (!x) return false;
+  if (d.type === "open") return Object.values(x.resp).some(v => String(v).trim().length >= 10);
+  if (d.type === "rating") return d.rows.every((r, i) => x.resp[i] != null);
+  if (d.type === "check") return Object.values(x.resp).some(Boolean);
+  return false;
+}
+function stationDone(n) {
+  if (n === 0) return S.started;
+  if (n === 7) { const x = S.ex["7.1"]; return !!x && Object.values(x.resp).filter(v => String(v).trim().length >= 15).length >= 2; }
+  if (n === 8) { const p = S.ex["8.1"]; return exDone("8.3") && !!p && Object.values(p.resp).filter(v => String(v).trim().length >= 5).length >= 3; }
+  return exOfStation(n).filter(isScored).every(exDone);
+}
+const unlocked = n => UNLOCK_ALL || n === 0 || (S.started && stationDone(n - 1));
+function totals() {
+  let sc = 0, mx = 0, att = 0;
+  Object.keys(E).filter(isScored).forEach(id => { mx += maxOf(E[id]); const f = S.ex[id] && S.ex[id].first; if (f) { sc += f.score; att += f.max; } });
+  return { sc, mx, att };
+}
+function stTotals(n) { let sc = 0, mx = 0; exOfStation(n).filter(isScored).forEach(id => { mx += maxOf(E[id]); const f = S.ex[id] && S.ex[id].first; if (f) sc += f.score; }); return { sc, mx }; }
+
+/* =========================================================
+   SVG DRAWINGS
+   ========================================================= */
+function hsDots(keys, d, checked, items) {
+  return keys.map((k, i) => { const p = PARTS[k]; const cls = checked ? (items && items[i] ? "ok" : "bad") : ""; return `<g class="hs ${cls}" data-act="part" data-k="${k}"><circle cx="${p.x}" cy="${p.y}" r="14"/><text x="${p.x}" y="${p.y + 1}">${i + 1}</text></g>`; }).join("");
+}
+function carExt(dots) {
+  return `<svg viewBox="0 0 1000 340" role="img" aria-label="Side view and rear view of a car">
+  <defs><pattern id="bp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#16212d" stroke-width="1"/></pattern>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".08"/></linearGradient></defs>
+  <rect width="1000" height="340" fill="url(#bp)"/>
+  <text x="20" y="28" font-family="JetBrains Mono,monospace" font-size="12" fill="#5d6b7c" letter-spacing="2">SIDE VIEW</text>
+  <ellipse cx="400" cy="318" rx="360" ry="10" fill="#000" opacity=".45"/>
+  <line x1="10" y1="318" x2="790" y2="318" stroke="#2d3e51" stroke-width="2"/>
+  <path d="M58,256 L60,208 Q62,192 88,188 L292,166 L382,100 Q392,93 408,93 L598,93 Q614,93 626,104 L696,166 L728,176 Q740,180 740,194 L740,256 Q740,264 732,264 L670,264 A62,62 0 0 0 546,264 L272,264 A62,62 0 0 0 148,264 L66,264 Q58,264 58,256 Z" fill="rgba(45,212,191,.07)" stroke="#2dd4bf" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="294,166 382,101 394,99 308,165" fill="url(#glass)" stroke="#2dd4bf" stroke-width="1.5"/>
+  <polygon points="312,164 388,106 482,106 482,164" fill="url(#glass)" stroke="#2dd4bf" stroke-width="2"/>
+  <polygon points="492,106 596,106 606,112 662,164 492,164" fill="url(#glass)" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="304" y1="170" x2="346" y2="158" stroke="#e6edf4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M300,166 L276,158 Q268,158 268,165 L270,174 Q272,179 280,177 L300,172Z" fill="#16202b" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="486" y1="96" x2="486" y2="258" stroke="#2dd4bf" stroke-width="2"/>
+  <path d="M296,168 L296,256" stroke="#2dd4bf" stroke-width="2"/><path d="M664,166 L664,214" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="120" y1="216" x2="730" y2="208" stroke="#2dd4bf" stroke-width="1.2" opacity=".6"/>
+  <rect x="452" y="192" width="30" height="8" rx="4" fill="#e6edf4"/><rect x="620" y="190" width="26" height="8" rx="4" fill="#e6edf4"/>
+  <path d="M64,200 Q66,192 88,190 L114,188 L110,206 L66,210Z" fill="#f1f5f9" opacity=".85"/>
+  <rect x="60" y="220" width="12" height="14" rx="2" fill="#f5a524"/>
+  <rect x="56" y="238" width="78" height="24" rx="8" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+  <rect x="686" y="238" width="56" height="24" rx="8" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+  <circle cx="652" cy="180" r="9" fill="#16202b" stroke="#2dd4bf" stroke-width="2"/>
+  <rect x="728" y="182" width="12" height="28" rx="3" fill="#f05252" opacity=".9"/>
+  <g><circle cx="210" cy="266" r="50" fill="#0e141b" stroke="#3b4c60" stroke-width="12"/><circle cx="210" cy="266" r="22" fill="#2d3e51" stroke="#8796a8" stroke-width="2"/></g>
+  <g><circle cx="608" cy="266" r="50" fill="#0e141b" stroke="#3b4c60" stroke-width="12"/><circle cx="608" cy="266" r="22" fill="#2d3e51" stroke="#8796a8" stroke-width="2"/></g>
+  <rect x="800" y="36" width="190" height="292" rx="14" fill="none" stroke="#2d3e51" stroke-dasharray="6 6"/>
+  <text x="816" y="58" font-family="JetBrains Mono,monospace" font-size="12" fill="#5d6b7c" letter-spacing="2">REAR VIEW</text>
+  <rect x="836" y="262" width="26" height="44" rx="6" fill="#3b4c60"/><rect x="948" y="262" width="26" height="44" rx="6" fill="#3b4c60"/>
+  <path d="M830,150 Q832,112 862,102 L948,102 Q978,112 980,150 L984,252 Q984,264 972,264 L838,264 Q826,264 826,252 Z" fill="rgba(45,212,191,.07)" stroke="#2dd4bf" stroke-width="3"/>
+  <polygon points="852,110 958,110 972,150 838,150" fill="url(#glass)" stroke="#2dd4bf" stroke-width="2"/>
+  <path d="M836,156 L974,156 L976,214 L834,214Z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="1 0"/>
+  <rect x="832" y="160" width="26" height="22" rx="4" fill="#f05252"/><rect x="952" y="160" width="26" height="22" rx="4" fill="#f05252"/>
+  <rect x="876" y="222" width="58" height="20" rx="3" fill="#f8fafc"/><text x="905" y="236" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#b91c1c">1-ABC-123</text>
+  <rect x="826" y="246" width="158" height="16" rx="6" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+  <ellipse cx="852" cy="270" rx="9" ry="5" fill="#0b1118" stroke="#8796a8" stroke-width="2"/>
+  ${dots}</svg>`;
+}
+function carInt(dots) {
+  return `<svg viewBox="0 0 1000 480" role="img" aria-label="The driver's view inside a car">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14253a"/><stop offset="1" stop-color="#0d1824"/></linearGradient></defs>
+  <rect width="1000" height="200" fill="url(#sky)"/>
+  <polygon points="470,70 530,70 900,200 100,200" fill="#1b2430"/><line x1="500" y1="74" x2="500" y2="200" stroke="#f5a524" stroke-width="3" stroke-dasharray="14 12"/>
+  <polygon points="0,0 70,0 0,210" fill="#0f151d"/><polygon points="1000,0 930,0 1000,210" fill="#0f151d"/>
+  <line x1="530" y1="0" x2="530" y2="18" stroke="#2d3e51" stroke-width="6"/>
+  <rect x="470" y="18" width="120" height="36" rx="10" fill="#16202b" stroke="#2dd4bf" stroke-width="2"/><rect x="480" y="25" width="100" height="22" rx="6" fill="#1f3044"/>
+  <path d="M0,178 Q500,126 1000,178 L1000,480 L0,480Z" fill="#111821" stroke="#2d3e51" stroke-width="2"/>
+  <rect x="165" y="152" width="240" height="72" rx="30" fill="#0b1016" stroke="#2dd4bf" stroke-width="2"/>
+  <circle cx="232" cy="188" r="24" fill="none" stroke="#2d3e51" stroke-width="4"/><line x1="232" y1="188" x2="246" y2="174" stroke="#f5a524" stroke-width="3"/>
+  <circle cx="340" cy="188" r="24" fill="none" stroke="#2d3e51" stroke-width="4"/><line x1="340" y1="188" x2="326" y2="176" stroke="#2dd4bf" stroke-width="3"/>
+  <circle cx="280" cy="320" r="100" fill="none" stroke="#2a3646" stroke-width="22"/>
+  <line x1="280" y1="320" x2="186" y2="340" stroke="#2a3646" stroke-width="16"/><line x1="280" y1="320" x2="374" y2="340" stroke="#2a3646" stroke-width="16"/><line x1="280" y1="320" x2="280" y2="416" stroke="#2a3646" stroke-width="16"/>
+  <circle cx="280" cy="320" r="38" fill="#1b2430" stroke="#3b4c60" stroke-width="3"/>
+  <path d="M266,312 L280,306 L280,334 L266,328Z M282,312 Q296,320 282,328" fill="none" stroke="#8796a8" stroke-width="2.5"/>
+  <circle cx="420" cy="285" r="15" fill="#0b1016" stroke="#8796a8" stroke-width="2"/><rect x="414" y="282" width="12" height="6" rx="2" fill="#8796a8"/>
+  <rect x="450" y="168" width="160" height="196" rx="14" fill="#0e141c" stroke="#2d3e51" stroke-width="2"/>
+  <rect x="466" y="178" width="128" height="72" rx="6" fill="#0b2a33" stroke="#2dd4bf" stroke-width="1.5"/>
+  <polyline points="478,238 500,220 520,226 544,198 582,192" fill="none" stroke="#2dd4bf" stroke-width="3"/><circle cx="582" cy="192" r="5" fill="#f05252"/>
+  <rect x="470" y="262" width="120" height="22" rx="4" fill="#16202b" stroke="#3b4c60"/><circle cx="484" cy="273" r="5" fill="#8796a8"/><rect x="496" y="269" width="60" height="8" rx="2" fill="#2dd4bf" opacity=".5"/><circle cx="576" cy="273" r="5" fill="#8796a8"/>
+  <circle cx="488" cy="312" r="18" fill="#16202b" stroke="#f05252" stroke-width="2.5"/><circle cx="572" cy="312" r="18" fill="#16202b" stroke="#3b82f6" stroke-width="2.5"/>
+  <rect x="472" y="340" width="116" height="14" rx="4" fill="#16202b"/>
+  <line x1="530" y1="480" x2="530" y2="402" stroke="#2a3646" stroke-width="12"/><circle cx="530" cy="394" r="18" fill="#2a3646" stroke="#8796a8" stroke-width="2"/>
+  <polygon points="624,480 642,480 690,410 674,402" fill="#2a3646" stroke="#3b4c60" stroke-width="2"/>
+  <rect x="226" y="446" width="24" height="30" rx="4" fill="#2a3646" stroke="#8796a8"/><rect x="262" y="446" width="30" height="30" rx="4" fill="#2a3646" stroke="#8796a8"/><rect x="304" y="448" width="20" height="28" rx="4" fill="#2a3646" stroke="#8796a8"/>
+  <rect x="770" y="200" width="160" height="40" rx="8" fill="#16202b" stroke="#3b4c60" stroke-dasharray="4 4"/><text x="850" y="225" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#5d6b7c">SRS</text>
+  <rect x="740" y="270" width="210" height="80" rx="14" fill="#16202b" stroke="#3b4c60" stroke-width="2"/><rect x="820" y="284" width="50" height="8" rx="4" fill="#3b4c60"/>
+  ${dots}</svg>`;
+}
+function tlSVG(k) {
+  const ax = `<line x1="10" y1="26" x2="290" y2="26" stroke="#2d3e51" stroke-width="2"/><line x1="200" y1="10" x2="200" y2="40" stroke="#f5a524" stroke-width="2"/><text x="200" y="8" text-anchor="middle" font-size="9" fill="#f5a524" font-family="JetBrains Mono,monospace">NOW</text>`;
+  const dot = (x, c = "#2dd4bf") => `<circle cx="${x}" cy="26" r="6" fill="${c}"/>`;
+  let g = "";
+  switch (k) {
+    case "habit": g = [40, 90, 140, 200, 250].map(x => dot(x)).join(""); break;
+    case "now": g = `<rect x="170" y="20" width="60" height="12" rx="6" fill="#2dd4bf"/>`; break;
+    case "past": g = dot(90); break;
+    case "pastprog": g = `<rect x="50" y="20" width="110" height="12" rx="6" fill="#2dd4bf" opacity=".6"/>` + dot(120, "#f05252"); break;
+    case "pp": g = dot(90) + `<path d="M96,26 Q150,0 194,22" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3"/>`; break;
+    case "ppc": g = `<rect x="60" y="20" width="146" height="12" rx="6" fill="#2dd4bf"/>`; break;
+    case "usedto": g = [40, 75, 110, 145].map(x => dot(x)).join("") + `<text x="172" y="31" font-size="14" fill="#f05252" font-weight="900">✕</text>`; break;
+    case "will": g = `<circle cx="255" cy="26" r="7" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="3 2"/>`; break;
+    case "goingto": g = `<path d="M200,26 L246,26" stroke="#2dd4bf" stroke-width="3"/><polygon points="246,20 258,26 246,32" fill="#2dd4bf"/>` + dot(268); break;
+    case "arr": g = `<rect x="244" y="14" width="26" height="24" rx="4" fill="none" stroke="#2dd4bf" stroke-width="2"/><line x1="244" y1="20" x2="270" y2="20" stroke="#2dd4bf" stroke-width="2"/>` + `<circle cx="257" cy="30" r="3" fill="#f5a524"/>`; break;
+  }
+  return `<svg class="tl" viewBox="0 0 300 46">${ax}${g}</svg>`;
+}
+
+/* =========================================================
+   EXERCISE RENDERING
+   ========================================================= */
+function exCard(id) {
+  const d = E[id], x = X(id), scored = isScored(id), mx = maxOf(d);
+  const ch = x.checked;
+  let status = "";
+  if (scored && x.first) status = `<span class="chip ok">✓ ${x.first.score}/${x.first.max}</span>`;
+  else if (!scored && exDone(id)) status = `<span class="chip ok">✓ saved</span>`;
+  const typeName = { label: "Label", match: "Matching", gap: d.lines && d.gaps && d.gaps.some(g => g.o) ? "Choose the form" : "Gap fill", mc: "Multiple choice", order: "Put in order", sort: "Sorting", errfix: "Error hunt", open: "Writing", check: "Checklist", rating: "Self-assessment" }[d.type];
+  let body = "";
+  switch (d.type) {
+    case "label": body = rLabel(id, d, x); break; case "match": body = rMatch(id, d, x); break; case "gap": body = rGap(id, d, x); break;
+    case "mc": body = rMC(id, d, x); break; case "order": body = rOrder(id, d, x); break; case "sort": body = rSort(id, d, x); break;
+    case "errfix": body = rErr(id, d, x); break; case "open": body = rOpen(id, d, x); break; case "check": body = rCheck(id, d, x); break; case "rating": body = rRate(id, d, x); break;
+  }
+  let foot = "";
+  if (scored) {
+    if (!ch) foot = `<button class="btn pri" data-act="check" data-ex="${id}">Check my answers</button><span class="muted" style="font-size:13px">${x.first ? "Practice round — your first score stays in the logbook." : "Careful: only your <b>first</b> check counts for your score."}</span>`;
+    else {
+      const g = grade(id);
+      foot = `<div class="res">${x.first ? `First attempt: <b>${x.first.score}</b>/${x.first.max}` : ""}${x.prac ? ` &nbsp;·&nbsp; Practice: <b>${g.score}</b>/${g.max}` : ""}</div><button class="btn" data-act="retry" data-ex="${id}">↺ Practise again</button>`;
+    }
+  } else foot = `<span class="saved">● Saved automatically</span><span class="muted" style="font-size:13px">These answers are included in your PDF.</span>`;
+  return `<section class="ex panel ${scored && x.first ? "locked-done" : ""}" id="ex-${id.replace(".", "-")}">
+    <div class="ex-h"><span class="code">${id}</span><h4>${esc(d.title)}</h4><div class="chips"><span class="chip">${typeName}</span><span class="chip lpd">${d.lpd}</span>${scored ? `<span class="chip">${mx} pts</span>` : ""}${status}</div></div>
+    <div class="ex-i">${helpBtn(d.nl)}<div>${d.instr}</div></div>
+    <div class="ex-b">${body}</div>
+    <div class="ex-f">${foot}</div></section>`;
+}
+function rerender(id) { const el = document.getElementById("ex-" + id.replace(".", "-")); if (el) { el.outerHTML = exCard(id); if (E[id].type === "order") bindDrag(); } }
+
+function rLabel(id, d, x) {
+  const g = x.checked ? grade(id) : null;
+  const dots = hsDots(d.spots, d.diag, x.checked, g && g.items);
+  const opts = d.spots.map(k => k).sort((a, b) => pname(a).localeCompare(pname(b)));
+  const rows = d.spots.map((k, i) => {
+    const v = x.resp[i] || "", cls = g ? (g.items[i] ? "ok" : "bad") : "";
+    return `<div class="lrow"><span class="n">${i + 1}</span><select class="gsel ${cls}" data-ex="${id}" data-k="${i}" ${x.checked ? "disabled" : ""}><option value="">— choose —</option>${opts.map(o => `<option value="${o}" ${v === o ? "selected" : ""}>${esc(pname(o))}</option>`).join("")}</select>${g && !g.items[i] ? `<span class="fix">${esc(pname(k))}</span>` : ""}</div>`;
+  }).join("");
+  return `<div class="diagram">${d.diag === "ext" ? carExt(dots) : carInt(dots)}</div><div class="lgrid">${rows}</div>`;
+}
+const PAL = ["#2dd4bf", "#f5a524", "#a78bfa", "#60a5fa", "#f472b6", "#34d399", "#fb923c", "#facc15", "#22d3ee", "#e879f9"];
+function rMatch(id, d, x) {
+  if (!x.order) { x.order = shuffled(d.pairs.length); save(); }
+  const g = x.checked ? grade(id) : null, sel = x.ui;
+  const rOf = {}; Object.entries(x.resp).forEach(([l, r]) => rOf[r] = +l);
+  const left = d.pairs.map((p, i) => {
+    const has = x.resp[i] != null, c = has ? PAL[i % PAL.length] : "";
+    const cls = (sel === i ? "sel " : "") + (g ? (g.items[i] ? "ok" : "bad") : "");
+    return `<button class="mt ${cls}" data-act="mL" data-ex="${id}" data-i="${i}" ${x.checked ? "disabled" : ""}><span class="tag" style="${has ? `background:${c};border-color:${c};color:#071512;border-style:solid` : ""}">${has ? String.fromCharCode(65 + i) : ""}</span>${esc(p[0])}${g && !g.items[i] ? `<span class="fix">→ ${esc(p[2] || strip(p[1]))}</span>` : ""}</button>`;
+  }).join("");
+  const right = x.order.map(ri => {
+    const li = rOf[ri], has = li != null, c = has ? PAL[li % PAL.length] : "";
+    return `<button class="mt" data-act="mR" data-ex="${id}" data-i="${ri}" ${x.checked ? "disabled" : ""}><span class="tag" style="${has ? `background:${c};border-color:${c};color:#071512;border-style:solid` : ""}">${has ? String.fromCharCode(65 + li) : ""}</span>${d.pairs[ri][1].startsWith("<svg") ? d.pairs[ri][1] : esc(d.pairs[ri][1])}</button>`;
+  }).join("");
+  return `<div class="mhelp">① Click an item on the left &nbsp; ② click its partner on the right. Click a left item again to undo.</div>
+  <div class="match"><div class="mcol"><div class="chip" style="align-self:flex-start">${d.heads[0]}</div>${left}</div><div class="mcol"><div class="chip" style="align-self:flex-start">${d.heads[1]}</div>${right}</div></div>`;
+}
+function rGap(id, d, x) {
+  const gs = gapsOf(d), g = x.checked ? grade(id) : null; let gi = 0;
+  const field = () => {
+    const i = gi++, G = gs[i], v = x.resp[i] || "", cls = g ? (g.items[i] ? "ok" : "bad") : "", dis = x.checked ? "disabled" : "";
+    const fix = g && !g.items[i] ? `<span class="fix">${esc(G.a[0])}</span>` : "";
+    const opts = G.o || d.bank;
+    let f;
+    if (opts) f = `<select class="gsel ${cls}" data-ex="${id}" data-k="${i}" ${dis} aria-label="gap ${i + 1}"><option value="">…</option>${opts.map(o => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    else f = `<input class="gin ${cls}" data-ex="${id}" data-k="${i}" value="${esc(v)}" ${dis} autocomplete="off" spellcheck="false" aria-label="gap ${i + 1}" style="width:${Math.max(130, (G.a[0].length + 2) * 9)}px">`;
+    return (d.para ? `<span class="gnum">${i + 1}</span>` : "") + (G.h ? `<span class="hint">(${esc(G.h)})</span> ` : "") + f + fix;
+  };
+  const render = line => esc(line).replace(/\{\}/g, () => field());
+  const bank = d.bank ? `<div class="bank">${d.bank.map(b => `<span>${esc(b)}</span>`).join("")}</div>` : "";
+  if (d.para) return bank + `<div class="para">${d.lines.map(render).join("<br><br>")}</div>`;
+  return bank + `<ol class="gl">${d.lines.map(l => `<li>${render(l)}</li>`).join("")}</ol>`;
+}
+function rMC(id, d, x) {
+  const g = x.checked;
+  return d.qs.map((q, qi) => `<div class="mcq"><div class="q"><span class="n">${qi + 1}</span><span>${esc(q.q)}</span></div><div class="opts">${q.o.map((o, oi) => {
+    let cls = x.resp[qi] === oi ? "sel" : "";
+    if (g) { if (oi === q.a) cls = "right"; else if (x.resp[qi] === oi) cls = "wrong"; else cls = ""; }
+    return `<button class="opt ${cls}" data-act="mc" data-ex="${id}" data-q="${qi}" data-o="${oi}" ${g ? "disabled" : ""}><span class="k">${String.fromCharCode(97 + oi)}</span><span>${esc(o)}</span></button>`;
+  }).join("")}</div></div>`).join("");
+}
+function rOrder(id, d, x) {
+  if (!x.resp.order) { x.resp.order = shuffled(d.steps.length); save(); }
+  const o = x.resp.order, g = x.checked ? grade(id) : null;
+  return `<ol class="ord" data-ex="${id}">${o.map((si, pos) => `<li draggable="${!x.checked}" data-pos="${pos}" class="${g ? (g.items[pos] ? "ok" : "bad") : ""}"><span class="pos">${pos + 1}</span><span class="grip">⋮⋮</span><span class="txt">${esc(d.steps[si])}${g && !g.items[pos] ? `<span class="fix">should be step ${si + 1}</span>` : ""}</span><span class="arr"><button data-act="up" data-ex="${id}" data-pos="${pos}" ${x.checked || pos === 0 ? "disabled" : ""} aria-label="move up">▲</button><button data-act="down" data-ex="${id}" data-pos="${pos}" ${x.checked || pos === o.length - 1 ? "disabled" : ""} aria-label="move down">▼</button></span></li>`).join("")}</ol>`;
+}
+function rSort(id, d, x) {
+  const g = x.checked;
+  return d.items.map((it, i) => `<div class="srow"><div class="st"><span class="gnum">${i + 1}</span> ${esc(it[0])}</div><div class="bins">${d.bins.map((b, bi) => {
+    let cls = x.resp[i] === bi ? "sel" : "";
+    if (g) { cls = bi === it[1] ? "right" : (x.resp[i] === bi ? "wrongsel" : ""); }
+    return `<button class="bin ${cls}" data-act="bin" data-ex="${id}" data-i="${i}" data-b="${bi}" ${g ? "disabled" : ""}>${esc(b)}</button>`;
+  }).join("")}</div></div>`).join("");
+}
+function rErr(id, d, x) {
+  const g = x.checked ? grade(id) : null;
+  return d.items.map((it, i) => {
+    const v = x.resp[i] || {}, toks = it[0].split(" ");
+    return `<div class="efi"><div class="toks"><span class="gnum" style="padding-top:6px">${i + 1}</span>${toks.map((t, ti) => {
+      let cls = v.tok === ti ? "sel" : ""; if (g && ti === it[1]) cls += " right";
+      return `<button class="tok ${cls}" data-act="tok" data-ex="${id}" data-i="${i}" data-t="${ti}" ${x.checked ? "disabled" : ""}>${esc(t)}</button>`;
+    }).join("")}</div><div class="efrow">Correction: <input class="gin ${g ? (g.items[i * 2 + 1] ? "ok" : "bad") : ""}" data-ex="${id}" data-k="${i}" data-f="fix" value="${esc(v.fix || "")}" ${x.checked ? "disabled" : ""} autocomplete="off" spellcheck="false">${g && !(g.items[i * 2] && g.items[i * 2 + 1]) ? `<span class="fix">${esc(toks[it[1]])} → ${esc(it[2][0])}</span>` : ""}</div></div>`;
+  }).join("");
+}
+function rOpen(id, d, x) {
+  return d.prompts.map((p, i) => { const v = x.resp[i] || ""; return `<div class="oq"><label for="o-${id}-${i}">${esc(p)}</label><textarea id="o-${id}-${i}" data-ex="${id}" data-k="${i}" placeholder="Write in English…">${esc(v)}</textarea><div class="cnt">${v.trim() ? v.trim().split(/\s+/).length : 0} words</div></div>`; }).join("");
+}
+function rCheck(id, d, x) { return `<div class="ckl">${d.items.map((it, i) => `<label><input type="checkbox" data-ex="${id}" data-k="${i}" ${x.resp[i] ? "checked" : ""}> ${esc(it)}</label>`).join("")}</div>`; }
+function rRate(id, d, x) {
+  return `<table class="rate"><thead><tr><th></th>${d.cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${d.rows.map((r, i) => `<tr><td>${esc(r)}</td>${d.cols.map((c, ci) => `<td class="c"><input type="radio" name="r-${id}-${i}" data-ex="${id}" data-k="${i}" value="${ci}" ${x.resp[i] === ci ? "checked" : ""} aria-label="${esc(c)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+/* =========================================================
+   VIEWS
+   ========================================================= */
+const app = $("#app");
+function route() { const m = location.hash.match(/#\/s(\d+)/); return m ? +m[1] : null; }
+function go(n) { location.hash = n == null ? "#/" : "#/s" + n; }
+window.addEventListener("hashchange", render);
+
+function render() {
+  hidePop();
+  const n = route();
+  if (n == null || !STATIONS[n]) renderHome();
+  else if (!unlocked(n)) { toast("Finish the previous station first 🔒", "amb"); go(null); return; }
+  else renderStation(n);
+  updateStatus(); window.scrollTo(0, 0);
+}
+
+function nextStation() { for (let i = 0; i < STATIONS.length; i++) if (!stationDone(i)) return i; return null; }
+
+function renderHome() {
+  const t = totals(), done = STATIONS.filter(s => s.n > 0 && stationDone(s.n)).length, nx = nextStation();
+  app.innerHTML = `
+  <div class="hero">
+    <div class="panel hero-main">
+      <div class="kicker">Unit 3 · English · 3de graad D/A</div>
+      <h1>ROAD <em>READY</em></h1>
+      <p>Learn the language of cars, driving lessons and parking, revise your tenses and modals — and find out if you still need a licence when cars drive themselves.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        ${nx == null ? `<button class="btn amb" data-act="pdf">Download my logbook (PDF)</button>` : `<button class="btn pri" data-act="go" data-n="${nx}">${S.started ? "Continue: Station " + nx + " · " + STATIONS[nx].title : "Start your engine"} →</button>`}
+        <button class="btn" data-act="lpd">For teachers: LPDs</button>
+      </div>
+    </div>
+    <div class="panel hero-side">
+      <div class="kicker">Dashboard${S.name ? " · " + esc(S.name) : ""}</div>
+      <div class="stat-row">
+        <div class="stat"><div class="v">${done}/9</div><div class="l">stations</div></div>
+        <div class="stat"><div class="v">${t.sc}</div><div class="l">points</div></div>
+        <div class="stat"><div class="v">${t.att ? Math.round(t.sc / t.att * 100) : 0}%</div><div class="l">accuracy</div></div>
+      </div>
+      <div class="tip" style="margin:0"><span class="ic">HOW IT WORKS</span><span>Stations unlock one by one. Only your <b>first</b> check counts. Click <span class="help" style="display:inline-grid;width:20px;height:20px;font-size:11px">i</span> for Dutch help and ${sayBtn("pronunciation", true)} to hear a word.</span></div>
+      <button class="btn" data-act="logbook" style="align-self:flex-start">Open score list</button>
+    </div>
+  </div>
+  <div class="panel route">
+    <div class="route-head"><div><div class="kicker">Your route</div><h3 style="margin:0">From ignition to licence</h3></div><span class="muted" style="font-size:13px">Click a checkpoint to drive there</span></div>
+    <svg viewBox="0 40 1000 600" id="routeSvg" aria-label="Route map with 10 stations">
+      <path id="road" d="M80,530 C200,530 220,510 330,510 S470,540 580,540 S720,510 830,510 C985,510 985,310 840,310 C720,310 680,330 560,330 S380,300 280,300 C105,300 105,110 230,110 S420,100 520,100 S760,110 880,110" fill="none" stroke="#1a2430" stroke-width="34" stroke-linecap="round"/>
+      <path d="M80,530 C200,530 220,510 330,510 S470,540 580,540 S720,510 830,510 C985,510 985,310 840,310 C720,310 680,330 560,330 S380,300 280,300 C105,300 105,110 230,110 S420,100 520,100 S760,110 880,110" fill="none" stroke="#2d3e51" stroke-width="36" stroke-linecap="round" opacity=".35"/>
+      <path d="M80,530 C200,530 220,510 330,510 S470,540 580,540 S720,510 830,510 C985,510 985,310 840,310 C720,310 680,330 560,330 S380,300 280,300 C105,300 105,110 230,110 S420,100 520,100 S760,110 880,110" fill="none" stroke="#f5a524" stroke-width="2" stroke-dasharray="14 12" opacity=".7"/>
+      <path id="roadProg" d="M80,530 C200,530 220,510 330,510 S470,540 580,540 S720,510 830,510 C985,510 985,310 840,310 C720,310 680,330 560,330 S380,300 280,300 C105,300 105,110 230,110 S420,100 520,100 S760,110 880,110" fill="none" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+      <g id="nodes"></g>
+    </svg>
+  </div>`;
+  const road = $("#road"), L = road.getTotalLength();
+  const PTS = [[80, 530], [330, 510], [580, 540], [830, 510], [840, 310], [560, 330], [280, 300], [230, 110], [520, 100], [880, 110]];
+  const lenAt = pt => { let best = 0, bd = 1e9; for (let i = 0; i <= 600; i++) { const q = road.getPointAtLength(L * i / 600), dd = (q.x - pt[0]) ** 2 + (q.y - pt[1]) ** 2; if (dd < bd) { bd = dd; best = L * i / 600; } } return best; };
+  let last = 0; STATIONS.forEach(s => { if (stationDone(s.n)) last = s.n; });
+  const prog = $("#roadProg"); prog.style.strokeDasharray = `${S.started ? lenAt(PTS[last]) : 0} ${L}`;
+  $("#nodes").innerHTML = STATIONS.map(s => {
+    const p = { x: PTS[s.n][0], y: PTS[s.n][1] }, ok = stationDone(s.n), un = unlocked(s.n);
+    const cls = ok ? "done" : (un ? (s.n === nx ? "open next" : "open") : "locked");
+    const w = Math.max(s.title.length * 8.6, s.sub.length * 6.4) + 26, ly = 32;
+    let lx = -w / 2; if (p.x + lx < 6) lx = 6 - p.x; if (p.x + lx + w > 994) lx = 994 - p.x - w;
+    return `<g class="node ${cls}" data-act="go" data-n="${s.n}" transform="translate(${p.x} ${p.y})" role="button" aria-label="Station ${s.n}: ${esc(s.title)}">
+      <circle class="ring" r="24"/>${ok ? `<path d="M-9,0 L-3,7 L10,-7" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>` : (un ? `<text class="num">${s.n}</text>` : `<path d="M-7,-2 h14 v11 h-14z M-4,-2 v-5 a4,4 0 0 1 8,0 v5" fill="none" stroke="#8796a8" stroke-width="2.4"/>`)}
+      <g class="lab" transform="translate(${lx.toFixed(1)} ${ly})"><rect width="${w.toFixed(0)}" height="46" rx="9"/><text x="13" y="20">${esc(s.title)}</text><text class="s" x="13" y="37">${esc(s.sub)}</text></g></g>`;
+  }).join("");
+}
+
+function sectionTitle(t, sub) { return `<div class="section-title"><h3>${t}</h3>${sub ? `<span class="chip">${sub}</span>` : ""}<span class="bar"></span></div>`; }
+function vcards(list) { return `<div class="grid3">${list.map(v => `<div class="vcard"><span class="em">${v[0]}</span><div><b>${esc(v[1])}</b><div class="df">${esc(v[2])}</div><div class="nl">NL: ${esc(v[3])}</div></div>${sayBtn(v[1].replace(/\(.*?\)/g, ""))}</div>`).join("")}</div>`; }
+const exs = n => exOfStation(n).map(exCard).join("");
+
+function renderStation(n) {
+  const s = STATIONS[n], t = stTotals(n);
+  let html = `<div class="crumbs"><button class="btn ghost" data-act="home">◀ Route map</button><span class="muted">Station ${n} of 9</span></div>
+  <div class="sign"><div class="no">${n}</div><div class="tx"><h2>${esc(s.title)}</h2><div class="sub">${esc(s.sub)}</div></div><div class="meta"><span class="chip">${s.lpd}</span>${t.mx ? `<span class="chip">${t.sc} / ${t.mx} pts</span>` : ""}</div></div>`;
+  html += STATION_HTML[n]();
+  const nx = n < 9 ? n + 1 : null;
+  html += `<div class="panel next-bar"><div>${stationDone(n) ? `<b style="color:var(--green)">✓ Station complete.</b>` : `<b>Finish all exercises</b> <span class="muted">to unlock the next station.</span>`}</div>
+    ${nx != null ? `<button class="btn ${stationDone(n) ? "pri" : ""}" data-act="go" data-n="${nx}" ${unlocked(nx) ? "" : "disabled"}>Next: ${esc(STATIONS[nx].title)} →</button>` : `<button class="btn amb" data-act="pdf">Download my logbook (PDF)</button>`}</div>`;
+  app.innerHTML = html;
+  bindDrag();
+  if (n === 1) showPart(null);
+}
+
+const STATION_HTML = {
+  0: () => `
+    <div class="grid2">
+      <div class="panel brief">
+        <h3>Who's driving?</h3>
+        <p class="muted">Your name and class appear on your PDF logbook and on your driving licence.</p>
+        <div class="field" style="margin:14px 0"><label for="fName">First name + surname</label><input id="fName" value="${esc(S.name)}" autocomplete="name" placeholder="e.g. Noor Peeters"></div>
+        <div class="field" style="margin-bottom:16px"><label for="fCls">Class</label><input id="fCls" value="${esc(S.cls)}" placeholder="e.g. 5 TW"></div>
+        <button class="btn pri" data-act="start">${S.started ? "Save & continue" : "Start the engine"} →</button>
+        <div class="tip"><span class="ic">TIP</span><span>Your work is saved in this browser. Working on another computer? Download your PDF first.</span></div>
+      </div>
+      <div class="panel brief">
+        <h3>Your mission: I can…</h3>
+        <ul class="goals">
+          <li><span class="ck">✓</span>name the parts of a car in British and American English.<span class="chip lpd">LPD 8</span></li>
+          <li><span class="ck">✓</span>understand and give driving instructions.<span class="chip lpd">LPD 8 · 9</span></li>
+          <li><span class="ck">✓</span>talk about parking and find information in a parking notice.<span class="chip lpd">LPD 2 · 8</span></li>
+          <li><span class="ck">✓</span>use modals for rules, advice, ability and possibility.<span class="chip lpd">LPD 9</span></li>
+          <li><span class="ck">✓</span>choose the right tense to talk about driving in the past, present and future.<span class="chip lpd">LPD 9</span></li>
+          <li><span class="ck">✓</span>find the main idea and details in a text about traffic laws.<span class="chip lpd">LPD 1 · 2</span></li>
+          <li><span class="ck">✓</span>compare traffic rules in Belgium and other countries.<span class="chip lpd">LPD 6</span></li>
+          <li><span class="ck">✓</span>discuss getting a licence in a world of self-driving cars.<span class="chip lpd">LPD 3 · 5</span></li>
+        </ul>
+      </div>
+    </div>
+    ${sectionTitle("Dashboard controls")}
+    <div class="grid4">
+      <div class="vcard"><span class="em">✅</span><div><b>First attempt counts</b><div class="df">Check carefully. Afterwards you can practise again, but your first score stays.</div></div></div>
+      <div class="vcard"><span class="em">🟠</span><div><b>Dutch help</b><div class="df">Click the orange <b>i</b> for a short explanation in Dutch.</div></div></div>
+      <div class="vcard"><span class="em">🔊</span><div><b>Pronunciation</b><div class="df">Click the speaker to hear a word or phrase in British English.</div></div></div>
+      <div class="vcard"><span class="em">📄</span><div><b>PDF logbook</b><div class="df">Download all your answers and scores — that's what you hand in.</div></div></div>
+    </div>`,
+
+  1: () => `
+    ${sectionTitle("Learn", "click the dots")}
+    <div class="panel brief">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+        <p style="margin:0">Click a number to learn the part. Switch between British and American English.</p>
+        <div class="units"><button data-act="units" data-u="br" class="${S.units === "br" ? "on" : ""}">🇬🇧 British</button><button data-act="units" data-u="am" class="${S.units === "am" ? "on" : ""}">🇺🇸 American</button></div>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div class="diagram">${carExt(EXT.map((k, i) => `<g class="hs" data-act="part" data-k="${k}"><circle cx="${PARTS[k].x}" cy="${PARTS[k].y}" r="13"/><text x="${PARTS[k].x}" y="${PARTS[k].y + 1}">${i + 1}</text></g>`).join(""))}</div>
+        <div class="diagram">${carInt(INT.map((k, i) => `<g class="hs" data-act="part" data-k="${k}"><circle cx="${PARTS[k].x}" cy="${PARTS[k].y}" r="15"/><text x="${PARTS[k].x}" y="${PARTS[k].y + 1}">${i + 1}</text></g>`).join(""))}</div>
+      </div>
+      <div class="partinfo" id="partinfo"></div>
+      <div class="tip"><span class="ic">WATCH OUT</span><span>British <b>boot</b> = American <b>trunk</b>, but British <b>bonnet</b> = American <b>hood</b>. In Belgium, a "koffer" is the <b>boot</b>, not a suitcase… well, a suitcase is <i>also</i> a "koffer"! ${sayBtn("suitcase", true)}</span></div>
+    </div>
+    ${sectionTitle("Practise")}${exs(1)}`,
+
+  2: () => `
+    ${sectionTitle("Learn", "14 driving verbs")}
+    ${vcards(VERBS)}
+    <div class="tip"><span class="ic">GRAMMAR</span><span>Instructors use the <b>imperative</b>: the verb without <i>to</i>. <i>Check your mirrors. Slow down.</i> Negative: <b>Don't</b> + verb: <i>Don't overtake here.</i> Polite: add <i>please</i>.</span></div>
+    ${sectionTitle("Practise")}${exs(2)}`,
+
+  3: () => `
+    ${sectionTitle("Learn", "parking words")}
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="panel brief" style="text-align:center">${parkSVG("perp")}<h4 style="margin-top:8px">perpendicular parking ${sayBtn("perpendicular parking", true)}</h4><div class="muted" style="font-size:13px">at 90° to the kerb</div></div>
+      <div class="panel brief" style="text-align:center">${parkSVG("par")}<h4 style="margin-top:8px">parallel parking ${sayBtn("parallel parking", true)}</h4><div class="muted" style="font-size:13px">in a line along the kerb</div></div>
+      <div class="panel brief" style="text-align:center">${parkSVG("ang")}<h4 style="margin-top:8px">angle parking ${sayBtn("angle parking", true)}</h4><div class="muted" style="font-size:13px">at an angle (diagonal)</div></div>
+    </div>
+    ${vcards(PARKV)}
+    ${sectionTitle("Read the notice", "LPD 2")}
+    <div class="panel brief" style="background:#f7f3ea;color:#1c2229;max-width:720px">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0b3a6b;padding-bottom:8px;margin-bottom:10px"><div style="background:#0b3a6b;color:#fff;font:900 30px var(--fh);width:48px;height:48px;border-radius:8px;display:grid;place-items:center">P</div><div><div style="font:900 20px var(--fh);color:#0b3a6b">BRIGHTWATER TOWN CENTRE CAR PARK</div><div style="font-size:12px;color:#5f6b78">Fictional notice for this exercise</div></div></div>
+      <p style="margin:.3em 0"><b>PAY AND DISPLAY</b> · Monday – Saturday, 8 a.m. – 6 p.m. · £1.50 per hour · <b>Maximum stay 2 hours.</b> No return within 1 hour.</p>
+      <p style="margin:.3em 0"><b>Sundays and bank holidays: free parking.</b></p>
+      <p style="margin:.3em 0">Blue badge holders may park free of charge for up to 3 hours in marked disabled bays.</p>
+      <p style="margin:.3em 0">Vehicles parked on double yellow lines will receive a <b>£70</b> penalty, reduced to <b>£35</b> if paid within 14 days.</p>
+      <p style="margin:.3em 0">Vehicles left for more than 24 hours may be towed away.</p>
+    </div>
+    ${sectionTitle("Practise")}${exs(3)}`,
+
+  4: () => `
+    ${sectionTitle("Learn", "modal verbs")}
+    <div class="grid4">
+      <div class="mg" style="--c:#f05252"><div class="cat">Rules · traffic laws</div><div class="big">MUST · HAVE TO</div><p>You <b>must</b> stop at a red light.</p><div class="big" style="font-size:17px">MUSTN'T ${sayBtn("mustn't", true)}</div><p>You <b>mustn't</b> use your phone.</p></div>
+      <div class="mg" style="--c:#2dd4bf"><div class="cat">No obligation</div><div class="big">DON'T HAVE TO</div><p>It's an automatic: you <b>don't have to</b> change gear.</p></div>
+      <div class="mg" style="--c:#34d399"><div class="cat">Advice · co-driver tips</div><div class="big">SHOULD · SHOULDN'T</div><p>You <b>should</b> practise parking.<br>You <b>shouldn't</b> buy a huge car.</p></div>
+      <div class="mg" style="--c:#60a5fa"><div class="cat">Ability · possibility</div><div class="big">CAN · CAN'T · MIGHT</div><p>I <b>can</b> park in a small car.<br>I <b>might</b> stall the engine.</p></div>
+    </div>
+    <div class="tip"><span class="ic">WATCH OUT</span><span><b>mustn't</b> = it's forbidden (mag niet) — <b>don't have to</b> = it's not necessary (hoeft niet). And for deduction: <b>must</b> = I'm sure it's true · <b>can't</b> = I'm sure it isn't true · <b>might</b> = maybe.</span></div>
+    ${sectionTitle("Practise")}${exs(4)}`,
+
+  5: () => `
+    ${sectionTitle("Learn", "10 tenses on the timeline")}
+    <div class="grid3">${TENSES.map(t => `<div class="tcard"><div class="th"><h4>${t.n}</h4>${helpBtn(t.nl)}</div>${tlSVG(t.tl)}<div class="form">${esc(t.f)}</div><div class="use"><b>Use:</b> ${esc(t.u)}</div><div class="sig">⚑ ${esc(t.s)}</div><div class="exs" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(t.e)}</span>${sayBtn(t.e, true)}</div></div>`).join("")}</div>
+    <div class="tip"><span class="ic">TOP TIP</span><span>Dutch speakers often say <i>"I learn to drive since September"</i>. In English that's <b>"I've been learning to drive since September."</b> And <i>"I have passed my test yesterday"</i> ✗ → <b>"I passed my test yesterday."</b> ✓</span></div>
+    ${sectionTitle("Practise")}${exs(5)}`,
+
+  6: () => `
+    ${sectionTitle("Read", "LPD 1 · 2 · 6")}
+    <div class="reading">
+      <article class="article">${ARTICLE}</article>
+      <div>${exs(6)}</div>
+    </div>`,
+
+  7: () => `
+    ${sectionTitle("Watch", "opens in a new tab")}
+    <div class="grid3">${VIDEOS.map(v => `<div class="panel vid"><div class="src">${esc(v.src)}</div><h4>${esc(v.t)}</h4><span class="chip amb" style="align-self:flex-start">${esc(v.g)}</span><p>${esc(v.d)}</p><a class="btn" href="${v.u}" target="_blank" rel="noopener">Open ↗</a></div>`).join("")}</div>
+    <div class="tip"><span class="ic">STRATEGY</span><span>Watch once for the general idea, then a second time with subtitles to find details. Pause and write key words.</span></div>
+    ${sectionTitle("Your answers")}${exs(7)}`,
+
+  8: () => SPEAK_HTML(),
+
+  9: () => {
+    const x = S.ex["9.1"];
+    return `${sectionTitle("The final test")}
+    <div class="panel brief"><p style="margin:0">This is your English driving test: vocabulary, modals, tenses and reading. Score <b>70% or more</b> (11/15) to get your <b>full</b> licence. Below 70%, you get a <b>provisional</b> licence — practise again and ask your teacher for feedback.</p></div>
+    ${exCard("9.1")}
+    ${x && x.first ? licenceHTML() : ""}`;
+  }
+};
+
+/* ---------- article ---------- */
+const g = (w, k) => `<span class="gloss" data-act="gloss" data-w="${k || w}" tabindex="0">${w}</span>`;
+const ARTICLE = `
+  <div class="ak">Road Ready Magazine · Travel</div>
+  <h3>Read the small print: strange traffic laws around the world</h3>
+  <div class="by">Click the underlined words for help · ${sayBtn("Read the small print: strange traffic laws around the world", true)}</div>
+  <p><span class="pl">A</span>Last summer, my cousin Jasper drove from Ghent to Berlin with two friends. They planned everything: the music, the snacks, the stops. But they forgot one thing: the fuel. Somewhere on the German Autobahn the ${g("warning light")} came on, and the next petrol station was forty kilometres away. "We'll make it," Jasper said. They made it — just. Later he found out that in Germany, running out of fuel on the Autobahn can get you a ${g("fine")}. Stopping on a motorway without a good reason is dangerous, and the ${g("authorities")} see an empty tank as the driver's own fault.</p>
+  <p><span class="pl">B</span>Jasper's story made me curious, so I've been reading about other strange traffic laws. Here are my favourites.</p>
+  <h5>Cyprus: hands off the snacks</h5>
+  <p><span class="pl">C</span>Snack lovers, ${g("beware")}. In Cyprus, you mustn't eat or drink while you are driving — not even a ${g("sip")} of water. The idea is simple: drivers should keep both hands on the steering wheel.</p>
+  <h5>Thailand: get dressed</h5>
+  <p><span class="pl">D</span>In Thailand, it is illegal for men to drive without a shirt on. So if you're driving back from the beach, you'd better put your T-shirt on first.</p>
+  <h5>Japan: mind the puddles</h5>
+  <p><span class="pl">E</span>Japan takes politeness very seriously, also on the road. If you drive through a ${g("puddle")} and ${g("splash")} a pedestrian, you can get a fine. On rainy days, careful drivers slow down when they see people on the ${g("pavement")}.</p>
+  <h5>Russia: keep it clean</h5>
+  <p><span class="pl">F</span>In Russia, the police can fine you if your car is so dirty that they can't read the number plate. A car wash is a lot cheaper!</p>
+  <h5>The Philippines: your number decides</h5>
+  <p><span class="pl">G</span>In Manila, the capital of the Philippines, the last number on your number plate decides when you can drive. On certain weekdays, cars with certain numbers aren't allowed on the roads during the day. The aim is to ${g("reduce")} ${g("traffic jams")}.</p>
+  <h5>The UK: a famous myth</h5>
+  <p><span class="pl">H</span>Not every "weird law" you read online is real. Many people believe that driving ${g("barefoot")} is illegal in the UK. It isn't. However, the Highway Code says that your shoes — or your bare feet — must not stop you from using the pedals safely.</p>
+  <h5>And Belgium?</h5>
+  <p class="box"><span class="pl">I</span>Visitors are often surprised by two of our rules. Since 2014, ${g("zipper merging")} has been ${g("compulsory")}: when two lanes become one, cars must ${g("take turns")}, one from each lane. And in many one-way streets, cyclists are allowed to ride in the opposite direction. A small extra sign with a bicycle tells you where this is allowed.</p>
+  <p><span class="pl">J</span>Will self-driving cars make all these laws unnecessary one day? Maybe. A robot car will never run out of fuel by accident, and it certainly won't drive without a shirt. Until then, my advice is simple: before you drive ${g("abroad")}, read the local rules — and ${g("fill up")} your tank.</p>`;
+
+/* ---------- speaking ---------- */
+const ROLES = [
+  { c: "#2dd4bf", t: "Guest 1 · pro licence", n: "Sam, 17 — learner driver", v: "\"A licence means freedom. I'm not waiting for a robot!\"", talk: ["your lessons so far and how you feel", "when your test is", "why a licence is still useful: countryside, jobs, emergencies"], st: "I've been learning to drive since… · I've already had … lessons · I'm taking my test next… · I'm going to buy…", w: ["independence", "countryside", "emergency"] },
+  { c: "#f5a524", t: "Guest 2 · pro licence", n: "Grandma / Grandpa Speedway, 74", v: "\"Driving is a skill. You can't download it!\"", talk: ["your first car and your first lessons", "a dangerous or funny moment on the road", "how cars and roads have changed"], st: "When I was young, I used to… · In 1975 I bought… · I was driving to … when… · I've driven for 55 years and I've never…", w: ["nostalgia", "responsibility", "reliable"] },
+  { c: "#60a5fa", t: "Guest 3 · against", n: "Alex Byte — RoboTaxi spokesperson", v: "\"In ten years, nobody will need a licence.\"", talk: ["how robotaxis work today", "safety and cost", "predictions for the future"], st: "Our cars drive… · Robotaxis are getting cheaper every year · Last year our cars drove… · In 2050, nobody will… · Accidents might…", w: ["autonomous", "software update", "insurance"] },
+  { c: "#f472b6", t: "Guest 4 · in between", n: "Mr / Ms Clutch — driving instructor", v: "\"Machines fail. People must know the rules.\"", talk: ["your job and your experience", "what every driver must know", "your plans for the future"], st: "I've been teaching for twenty years · You must still… · You should… · Next year I'm going to… · What happens when the computer crashes?", w: ["licence", "responsibility", "emergency"] }
+];
+const PHRASES = [
+  ["Agreeing", ["That's a good point.", "I couldn't agree more.", "Exactly!"]],
+  ["Disagreeing politely", ["I see what you mean, but…", "I'm not so sure about that.", "That's true, but on the other hand…"]],
+  ["Asking & reacting", ["What do you mean by that?", "Have you ever…?", "No way! Really?", "Why do you think so?"]],
+  ["Turn-taking", ["Can I just add something?", "Sorry to interrupt, but…", "Let me finish, please.", "What do you think, Sam?"]]
+];
+function SPEAK_HTML() {
+  const tab = S.spk || "A";
+  const talk = `
+    <div class="panel scenario"><div class="kicker">Brussels · 2040 · TV studio</div><h3 style="margin:.3em 0">THE LAST LICENCE? — a talk show</h3>
+      <p style="margin:.2em 0">Robotaxis drive around Brussels. The TV show <b>Road Talk</b> invites four guests to answer one question: <b>"Is it still worth getting a driving licence?"</b></p>
+      <p style="margin:.2em 0" class="muted">Groups of 3–4 · 4–6 minutes · Sam opens the show and asks the first question. In a group of 3, leave out the instructor.</p></div>
+    <div class="grid4" style="margin-top:14px">${ROLES.map(r => `<div class="role" style="--c:${r.c}"><div class="rt">${r.t}</div><div class="rn">${esc(r.n)}</div><div style="font-style:italic;font-size:14px">${esc(r.v)}</div><div style="font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em">TALK ABOUT</div><ul>${r.talk.map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="st"><b>Starters:</b> ${esc(r.st)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${r.w.map(w => `<span class="chip">${w} ${sayBtn(w, true)}</span>`).join("")}</div></div>`).join("")}</div>`;
+  const duo = `
+    <div class="panel scenario"><div class="kicker">Pairs · 3–4 minutes</div><h3 style="margin:.3em 0">GETTING MY LICENCE — the sequel</h3>
+      <p style="margin:.2em 0">You've done the first conversation. Now continue it a few months later. <b>Student A</b> is the Cautious Learner, <b>Student B</b> is the Dream Car Fan. Then swap roles.</p></div>
+    <div class="checkpoints" style="margin-top:14px">
+      <div class="cp"><div class="k">CHECKPOINT 1</div><b>The news</b><p>"Guess what? I'm taking my test next week!"</p><div class="tn">present continuous (future) · going to</div></div>
+      <div class="cp"><div class="k">CHECKPOINT 2</div><b>Lessons so far</b><p>How many lessons? What have you learnt? How long have you been practising?</p><div class="tn">present perfect (continuous)</div></div>
+      <div class="cp"><div class="k">CHECKPOINT 3</div><b>The worst moment</b><p>Tell a short story: "I was reversing when…"</p><div class="tn">past simple + past continuous</div></div>
+      <div class="cp"><div class="k">CHECKPOINT 4</div><b>The car</b><p>Which car for practice? Size, parking, fuel costs.</p><div class="tn">at least 6 modals</div></div>
+      <div class="cp"><div class="k">CHECKPOINT 5</div><b>The future</b><p>Self-driving cars are coming. Will you still need your licence?</p><div class="tn">will · might · used to</div></div>
+    </div>
+    <div class="tip"><span class="ic">MODEL</span><span><i>A: Guess what? I'm taking my practical test on Friday! — B: No way! How many lessons have you had? — A: Twenty. I've been practising parallel parking all week. Last time I was reversing when I hit the kerb… — B: Well, you should stay calm. And honestly, in a few years cars might park themselves!</i> ${sayBtn("Guess what? I'm taking my practical test on Friday! No way! How many lessons have you had? Twenty. I've been practising parallel parking all week.", true)}</span></div>`;
+  return `
+    ${sectionTitle("Choose your format", "LPD 3 · 5 · 4+")}
+    <div class="tabs"><button class="tab ${tab === "A" ? "on" : ""}" data-act="spk" data-t="A">🎙️ Option A · Talk show 2040<small>groups of 3–4</small></button><button class="tab ${tab === "B" ? "on" : ""}" data-act="spk" data-t="B">🚗 Option B · Duo dialogue<small>pairs</small></button></div>
+    ${tab === "A" ? talk : duo}
+    <div class="panel brief" style="margin-top:14px"><h4 style="margin-bottom:6px">Requirements</h4>
+      <div class="grid4"><div class="vcard"><span class="em">⏱️</span><div><b>4+ tenses</b><div class="df">past, present and future</div></div></div><div class="vcard"><span class="em">⚖️</span><div><b>4+ modals</b><div class="df">${tab === "B" ? "6 in the duo version" : "must, should, can, might…"}</div></div></div><div class="vcard"><span class="em">💬</span><div><b>React</b><div class="df">ask questions, agree, disagree</div></div></div><div class="vcard"><span class="em">🎯</span><div><b>Two reasons</b><div class="df">for your opinion</div></div></div></div></div>
+    ${sectionTitle("Phrase bank", "click to listen")}
+    <div class="phr">${PHRASES.map(p => `<div class="pg"><h5>${p[0]}</h5>${p[1].map(l => `<div class="pl"><span>${esc(l)}</span>${sayBtn(l, true)}</div>`).join("")}</div>`).join("")}</div>
+    ${sectionTitle("Prepare")}${exCard("8.1")}
+    ${sectionTitle("Record (optional)")}
+    <div class="panel rec"><span class="dot" id="recDot"></span><button class="btn" data-act="rec" id="recBtn">● Start recording</button><audio id="recAudio" controls hidden></audio><a class="btn" id="recDl" hidden download="RoadReady_speaking.webm">⬇ Download recording</a><span class="muted" style="font-size:13px" id="recMsg">Record your conversation in the browser, or use your phone if your teacher prefers.</span></div>
+    ${sectionTitle("After speaking")}${exCard("8.2")}${exCard("8.3")}`;
+}
+
+/* ---------- licence ---------- */
+function licenceHTML() {
+  const f = S.ex["9.1"].first, pct = Math.round(f.score / f.max * 100), pass = pct >= 70, t = totals();
+  const ini = (S.name || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
+  return `${sectionTitle(pass ? "Congratulations!" : "Almost there")}
+  <div class="grid2" style="align-items:center">
+    <div class="licence"><div class="lh"><b>ROAD READY · ENGLISH LICENCE</b><span>CAT. B-EN</span></div>
+      <div class="ph">${esc(ini)}</div>
+      <dl><dt>1.</dt><dd>${esc(S.name || "—")}</dd><dt>2.</dt><dd>Class ${esc(S.cls || "—")}</dd><dt>3.</dt><dd>${new Date().toLocaleDateString("en-GB")}</dd><dt>4.</dt><dd>Exit test: ${f.score}/${f.max} (${pct}%)</dd><dt>5.</dt><dd>Total: ${t.sc}/${t.mx} pts</dd><dt>9.</dt><dd>${pass ? "FULL LICENCE" : "PROVISIONAL (L)"}</dd></dl>
+      <div class="stamp ${pass ? "" : "l"}">${pass ? "PASSED" : "L-PLATE"}</div></div>
+    <div class="panel brief"><h3>${pass ? "You're road ready! 🏁" : "Keep practising 🚧"}</h3><p>${pass ? "You passed the English driving test. Download your logbook and hand it in." : "You need 70% for a full licence. Use <b>Practise again</b> above (your first score stays) and review the stations where you lost points."}</p><button class="btn amb" data-act="pdf">Download my logbook (PDF)</button></div>
+  </div>`;
+}
+
+/* =========================================================
+   STATUS BAR, LOGBOOK, LPD
+   ========================================================= */
+function gaugeSVG(pct, color, labels) {
+  const a = Math.PI * (1 - pct), cx = 40, cy = 44, r = 32, nx = cx + Math.cos(a) * (r - 6), ny = cy - Math.sin(a) * (r - 6);
+  let ticks = ""; for (let i = 0; i <= 10; i++) { const t = Math.PI * (1 - i / 10), r1 = i % 5 ? r - 4 : r - 8; ticks += `<line x1="${cx + Math.cos(t) * r1}" y1="${cy - Math.sin(t) * r1}" x2="${cx + Math.cos(t) * r}" y2="${cy - Math.sin(t) * r}" stroke="#536579" stroke-width="${i % 5 ? 1 : 2}"/>`; }
+  const arc = (p) => { const e = Math.PI * (1 - p); return `M${cx - r},${cy} A${r},${r} 0 0 1 ${cx + Math.cos(e) * r},${cy - Math.sin(e) * r}`; };
+  return `<path d="${arc(1)}" fill="none" stroke="#22303f" stroke-width="5"/>${pct > 0.005 ? `<path d="${arc(Math.min(pct, .999))}" fill="none" stroke="${color}" stroke-width="5"/>` : ""}${ticks}
+  ${labels ? `<text x="6" y="49" font-size="8" fill="#8796a8" font-family="JetBrains Mono">E</text><text x="68" y="49" font-size="8" fill="#8796a8" font-family="JetBrains Mono">F</text>` : ""}
+  <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#e6edf4" stroke-width="2.5" stroke-linecap="round" style="transition:.6s"/><circle cx="${cx}" cy="${cy}" r="4" fill="${color}"/>`;
+}
+function updateStatus() {
+  const done = STATIONS.filter(s => s.n > 0 && stationDone(s.n)).length, pct = done / 9, t = totals();
+  $("#g-speed").innerHTML = gaugeSVG(pct, "#2dd4bf"); $("#g-speed-v").textContent = Math.round(pct * 100) + "%";
+  $("#g-fuel").innerHTML = gaugeSVG(t.mx ? t.sc / t.mx : 0, "#f5a524", true); $("#g-fuel-v").textContent = `${t.sc}/${t.mx}`;
+  $("#badges").innerHTML = STATIONS.slice(1).map(s => `<i class="${stationDone(s.n) ? "on" : ""}" title="${esc(s.title)}"></i>`).join("");
+  $("#who").innerHTML = S.name ? `<b>${esc(S.name)}</b><span class="muted">${esc(S.cls)}</span>` : `<span class="muted">Not signed in</span>`;
+  $("#pstrip").style.width = (pct * 100) + "%";
+}
+function openModal(html) { $("#mbox").innerHTML = html; $("#modal").hidden = false; }
+function closeModal() { $("#modal").hidden = true; }
+function logbookHTML() {
+  const t = totals();
+  let rows = "";
+  STATIONS.slice(1).forEach(s => {
+    const st = stTotals(s.n), ok = stationDone(s.n);
+    rows += `<tr class="st"><td>${s.n}. ${esc(s.title)}</td><td>${s.lpd}</td><td>${st.mx ? `${st.sc}/${st.mx}` : "—"}</td><td>${ok ? `<span class="chip ok">done</span>` : (unlocked(s.n) ? `<span class="chip amb">open</span>` : `<span class="chip">locked</span>`)}</td></tr>`;
+    exOfStation(s.n).forEach(id => {
+      const d = E[id], x = S.ex[id], sc = isScored(id);
+      const val = sc ? (x && x.first ? `${x.first.score}/${x.first.max}` : `–/${maxOf(d)}`) : (exDone(id) ? "saved" : "–");
+      const w = sc && x && x.first ? Math.round(x.first.score / x.first.max * 100) : 0;
+      rows += `<tr><td style="padding-left:22px">${id} ${esc(d.title)}</td><td class="muted">${d.lpd}</td><td class="mono">${val}</td><td>${sc ? `<div class="bar-mini"><span style="width:${w}%"></span></div>` : ""}</td></tr>`;
+    });
+  });
+  return `<div class="mh"><div><div class="kicker">Score list</div><h3 style="margin:0">Logbook · ${esc(S.name || "pupil")} ${S.cls ? "· " + esc(S.cls) : ""}</h3></div><button class="btn" data-act="close">✕ Close</button></div>
+  <div class="stat-row" style="margin-bottom:14px"><div class="stat"><div class="v">${t.sc}/${t.mx}</div><div class="l">total points</div></div><div class="stat"><div class="v">${t.mx ? Math.round(t.sc / t.mx * 100) : 0}%</div><div class="l">of all points</div></div><div class="stat"><div class="v">${STATIONS.filter(s => s.n > 0 && stationDone(s.n)).length}/9</div><div class="l">stations</div></div></div>
+  <table class="lg"><thead><tr><th>Station / exercise</th><th>LPD</th><th>Score (1st attempt)</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn amb" data-act="pdf">Download PDF</button><button class="btn ghost" data-act="reset" style="margin-left:auto;color:var(--red)">Reset all my work</button></div>`;
+}
+const LPD_ROWS = [
+  ["1 · Under the Bonnet", "LPD 8 (vocabulary) · LPD 10 (strategies: learn → practise)", "label, matching, gap fill"],
+  ["2 · Instructor Says…", "LPD 8 · LPD 9 (imperatives)", "matching, sequencing, gap fill"],
+  ["3 · Park It!", "LPD 8 · LPD 2 (select information in a notice) · LPD 1", "matching, sequencing, MC"],
+  ["4 · Rules of the Road", "LPD 9 (frequent modal verbs) · LPD 3 (short written rules)", "matching, gap fill, writing"],
+  ["5 · The Tense Garage", "LPD 9 (tenses incl. future simple, going to, used to) · LPD 3", "sorting, gap fill, error hunt, writing"],
+  ["6 · Weird Laws Worldwide", "LPD 1 (main idea) · LPD 2 (details) · LPD 6 (Belgium vs other countries) · LPD 8 · LPD 9 · LPD 3", "MC, true/false, writing"],
+  ["7 · Watch & Learn", "LPD 1 · LPD 2 (listening/viewing) · LPD 6 (UK vs BE) · LPD 10", "viewing tasks"],
+  ["8 · The Last Licence?", "LPD 3 (speaking) · LPD 5 (spoken interaction) · LPD 4+ (creative role play) · LPD 9 · LPD 10", "talk show / duo, self-assessment"],
+  ["9 · Exit Quiz", "LPD 8 · LPD 9 · LPD 1", "MC"]
+];
+function lpdHTML() {
+  return `<div class="mh"><div><div class="kicker">For teachers</div><h3 style="margin:0">Leerplan Engels III-Eng-da · LPD links</h3></div><button class="btn" data-act="close">✕ Close</button></div>
+  <p class="muted" style="font-size:13.5px">Based on the stored III-Eng-da overview (Katholiek Onderwijs Vlaanderen, D/2024/13.758/256). Level framing: ERK A2+ as richtsnoer; challenge items go towards B1.</p>
+  <table class="lg"><thead><tr><th>Station</th><th>LPD</th><th>Exercise types</th></tr></thead><tbody>${LPD_ROWS.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join("")}</tbody></table>
+  <div class="tip"><span class="ic">NOT COVERED</span><span><b>LPD 7</b> (literary texts) is not part of this unit. LPD 10 (strategies) is transversal: strategy tips and Dutch help on every station. Add <code>?unlock=1</code> to the URL to open all stations (demo / teacher view).</span></div>`;
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+let toastT;
+function toast(m, k) { const t = $("#toast"); t.textContent = m; t.className = "show " + (k || ""); clearTimeout(toastT); toastT = setTimeout(() => t.className = "", 2600); }
+const pop = $("#pop");
+function hidePop() { pop.hidden = true; }
+function showPop(target, html) {
+  pop.innerHTML = html; pop.hidden = false;
+  const r = target.getBoundingClientRect(), w = Math.min(330, innerWidth - 20);
+  let left = r.left + scrollX; if (left + w > scrollX + innerWidth - 10) left = scrollX + innerWidth - w - 10;
+  pop.style.left = Math.max(10, left) + "px"; pop.style.top = (r.bottom + scrollY + 8) + "px";
+}
+function showPart(k) {
+  const el = $("#partinfo"); if (!el) return;
+  document.querySelectorAll(".diagram .hs").forEach(h => h.classList.toggle("act", h.dataset.k === k));
+  if (!k) { el.innerHTML = `<span class="muted">👆 Click a numbered dot on one of the drawings.</span>`; return; }
+  const p = PARTS[k], main = S.units === "am" ? p.am : p.br, other = S.units === "am" ? p.br : p.am;
+  el.innerHTML = `${sayBtn(main)}<div style="flex:1"><div class="w">${esc(main)}</div><div class="alt">${main !== other ? (S.units === "am" ? "🇬🇧 British: " : "🇺🇸 American: ") + `<b>${esc(other)}</b> ${sayBtn(other, true)} · ` : ""}${esc(p.df)}</div></div><span class="chip amb">NL: ${esc(p.nl)}</span>`;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) { if (!e.target.closest("#pop")) hidePop(); if (e.target === $("#modal")) closeModal(); return; }
+  const a = b.dataset.act, id = b.dataset.ex, x = id ? X(id) : null;
+  switch (a) {
+    case "say": e.stopPropagation(); speak(b.dataset.say); return;
+    case "help": e.stopPropagation(); showPop(b, `<div class="ph">Hulp · Nederlands</div>${esc(b.dataset.nl)}`); return;
+    case "gloss": { e.stopPropagation(); const gl = GLOSS[b.dataset.w]; showPop(b, `<div class="ph">Word help</div><div class="pw">${esc(b.dataset.w)} ${sayBtn(b.dataset.w, true)}</div><div>${esc(gl[0])}</div><div style="color:#a76a00;margin-top:4px"><b>NL:</b> ${esc(gl[1])}</div>`); return; }
+    case "home": closeModal(); go(null); return;
+    case "go": { const n = +b.dataset.n; if (!unlocked(n)) { toast(S.started ? `Finish station ${n - 1} first 🔒` : "Start at Ignition: fill in your name first 🔑", "amb"); return; } closeModal(); if (route() === n) render(); else go(n); return; }
+    case "start": {
+      const nm = $("#fName").value.trim(), cl = $("#fCls").value.trim();
+      if (nm.length < 2 || !cl) { toast("Please fill in your name and class.", "amb"); return; }
+      S.name = nm; S.cls = cl; const first = !S.started; S.started = true; save(); updateStatus();
+      if (first) toast("Engine started! 🔑 Station 1 is open."); go(1); return;
+    }
+    case "logbook": openModal(logbookHTML()); return;
+    case "lpd": openModal(lpdHTML()); return;
+    case "close": closeModal(); return;
+    case "pdf": exportPDF(); return;
+    case "reset": if (confirm("Delete ALL your answers and scores on this device? This cannot be undone.")) { S = blank(); save(); closeModal(); go(null); render(); } return;
+    case "units": S.units = b.dataset.u; save(); document.querySelectorAll(".units button").forEach(u => u.classList.toggle("on", u.dataset.u === S.units)); showPart(document.querySelector(".hs.act") ? document.querySelector(".hs.act").dataset.k : null); return;
+    case "part": if (b.closest(".ex")) { const ex = b.closest(".ex"), k = b.dataset.k, did = ex.id.replace("ex-", "").replace("-", "."), i = E[did] ? E[did].spots.indexOf(k) : -1; const sel = ex.querySelector(`select[data-k="${i}"]`); if (sel && !sel.disabled) sel.focus(); return; } showPart(b.dataset.k); speak(S.units === "am" ? PARTS[b.dataset.k].am : PARTS[b.dataset.k].br); return;
+    case "spk": S.spk = b.dataset.t; save(); render(); return;
+    case "rec": toggleRec(); return;
+    case "mc": if (x.checked) return; x.resp[+b.dataset.q] = +b.dataset.o; save(); rerender(id); return;
+    case "bin": if (x.checked) return; x.resp[+b.dataset.i] = +b.dataset.b; save(); rerender(id); return;
+    case "tok": if (x.checked) return; { const i = +b.dataset.i; x.resp[i] = Object.assign({}, x.resp[i], { tok: +b.dataset.t }); save(); rerender(id); } return;
+    case "mL": { if (x.checked) return; const i = +b.dataset.i; if (x.resp[i] != null) { delete x.resp[i]; x.ui = i; } else x.ui = x.ui === i ? null : i; save(); rerender(id); return; }
+    case "mR": { if (x.checked) return; const ri = +b.dataset.i; if (x.ui == null) { toast("First click an item on the left.", "amb"); return; } Object.keys(x.resp).forEach(k => { if (x.resp[k] === ri) delete x.resp[k]; }); x.resp[x.ui] = ri; x.ui = null; save(); rerender(id); return; }
+    case "up": case "down": { if (x.checked) return; const p = +b.dataset.pos, q = a === "up" ? p - 1 : p + 1, o = x.resp.order;[o[p], o[q]] = [o[q], o[p]]; save(); rerender(id); return; }
+    case "check": doCheck(id); return;
+    case "retry": {
+      x.checked = false; x.prac = true; x.ui = null; x.resp = {}; if (E[id].type === "match") x.order = shuffled(E[id].pairs.length); save(); rerender(id);
+      if (id === "9.1") render(); return;
+    }
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { hidePop(); closeModal(); } if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("gloss")) { e.preventDefault(); e.target.click(); } });
+document.addEventListener("input", e => {
+  const t = e.target, id = t.dataset && t.dataset.ex; if (!id) return; const x = X(id), k = t.dataset.k;
+  if (t.type === "checkbox") x.resp[k] = t.checked;
+  else if (t.type === "radio") x.resp[k] = +t.value;
+  else if (t.dataset.f === "fix") x.resp[k] = Object.assign({}, x.resp[k], { fix: t.value });
+  else x.resp[k] = t.value;
+  if (t.tagName === "TEXTAREA") { const c = t.parentElement.querySelector(".cnt"); if (c) c.textContent = (t.value.trim() ? t.value.trim().split(/\s+/).length : 0) + " words"; }
+  save();
+  if (!isScored(id)) { const before = t.dataset.wasDone === "1"; const now = exDone(id); if (now !== before) { t.dataset.wasDone = now ? "1" : "0"; } updateStatus(); refreshNextBar(); }
+});
+document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.ex && (t.type === "radio" || t.type === "checkbox" || t.tagName === "SELECT")) t.dispatchEvent(new Event("input", { bubbles: true })); });
+
+function refreshNextBar() {
+  const n = route(); if (n == null) return; const bar = document.querySelector(".next-bar"); if (!bar) return;
+  const nx = n < 9 ? n + 1 : null, dn = stationDone(n);
+  bar.innerHTML = `<div>${dn ? `<b style="color:var(--green)">✓ Station complete.</b>` : `<b>Finish all exercises</b> <span class="muted">to unlock the next station.</span>`}</div>${nx != null ? `<button class="btn ${dn ? "pri" : ""}" data-act="go" data-n="${nx}" ${unlocked(nx) ? "" : "disabled"}>Next: ${esc(STATIONS[nx].title)} →</button>` : `<button class="btn amb" data-act="pdf">Download my logbook (PDF)</button>`}`;
+}
+
+function countAnswered(id) {
+  const d = E[id], r = X(id).resp;
+  switch (d.type) {
+    case "label": return d.spots.filter((k, i) => r[i]).length; case "match": return Object.keys(r).length; case "gap": return d.gaps.filter((g, i) => r[i] && String(r[i]).trim()).length;
+    case "mc": return d.qs.filter((q, i) => r[i] != null).length; case "sort": return d.items.filter((q, i) => r[i] != null).length;
+    case "errfix": return d.items.filter((q, i) => r[i] && r[i].tok != null && r[i].fix).length; case "order": return d.steps.length;
+  } return 0;
+}
+function doCheck(id) {
+  const d = E[id], x = X(id), tot = (d.type === "errfix" ? d.items.length : maxOf(d)), ans = countAnswered(id);
+  if (!x.first && ans < tot && !confirm(`You've answered ${ans} of ${tot}. Only your first check counts. Check anyway?`)) return;
+  const before = route() != null ? stationDone(route()) : false;
+  const g = grade(id); x.checked = true; x.ui = null;
+  if (!x.first) { x.first = { score: g.score, max: g.max, resp: JSON.parse(JSON.stringify(x.resp)), items: g.items, at: Date.now() }; toast(`${g.score}/${g.max} — ${g.score === g.max ? "perfect drive! 🏁" : g.score / g.max >= .7 ? "well done! 👍" : "check the corrections in green."}`); }
+  else toast(`Practice: ${g.score}/${g.max}`);
+  save();
+  if (id === "9.1") { render(); setTimeout(() => { const l = document.querySelector(".licence"); if (l) l.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); return; }
+  rerender(id); updateStatus(); refreshNextBar();
+  const n = route(); if (n != null && !before && stationDone(n)) setTimeout(() => toast(`Station ${n} complete! ${n < 9 ? "Station " + (n + 1) + " unlocked 🔓" : ""}`), 1400);
+}
+
+/* drag & drop for order lists */
+function bindDrag() {
+  document.querySelectorAll("ol.ord").forEach(ol => {
+    const id = ol.dataset.ex; if (X(id).checked) return; let from = null;
+    ol.querySelectorAll("li").forEach(li => {
+      li.ondragstart = ev => { from = +li.dataset.pos; li.classList.add("drag"); ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", String(from)); } catch (er) { } };
+      li.ondragend = () => li.classList.remove("drag");
+      li.ondragover = ev => { ev.preventDefault(); li.classList.add("over"); };
+      li.ondragleave = () => li.classList.remove("over");
+      li.ondrop = ev => { ev.preventDefault(); li.classList.remove("over"); const to = +li.dataset.pos; if (from == null || from === to) return; const o = X(id).resp.order; const [m] = o.splice(from, 1); o.splice(to, 0, m); save(); rerender(id); };
+    });
+  });
+}
+
+/* recording */
+let REC = null, CHUNKS = [];
+async function toggleRec() {
+  const btn = $("#recBtn"), dot = $("#recDot"), msg = $("#recMsg");
+  if (REC && REC.state === "recording") { REC.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    CHUNKS = []; REC = new MediaRecorder(stream);
+    REC.ondataavailable = e => CHUNKS.push(e.data);
+    REC.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(CHUNKS, { type: REC.mimeType || "audio/webm" }); const url = URL.createObjectURL(blob); const au = $("#recAudio"), dl = $("#recDl"); au.src = url; au.hidden = false; dl.href = url; dl.hidden = false; dl.download = `RoadReady_speaking_${(S.name || "pupil").replace(/[^a-z0-9]+/gi, "_")}.webm`; btn.textContent = "● Record again"; dot.classList.remove("live"); msg.textContent = "Listen back, then download your recording."; };
+    REC.start(); btn.textContent = "■ Stop recording"; dot.classList.add("live"); msg.textContent = "Recording… speak clearly!";
+  } catch (err) { msg.textContent = "Recording isn't available here (no microphone access). Use your phone instead."; }
+}
+
+/* =========================================================
+   PDF EXPORT
+   ========================================================= */
+function pdfSafe(s) {
+  return String(s == null ? "" : s).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[‘’´`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[→]/g, "->").replace(/°/g, " deg").replace(/[£]/g, "GBP ").replace(/[€]/g, "EUR ")
+    .replace(/[^\x20-\x7E\u00A0-\u00FF]/g, "").replace(/\s+/g, " ").trim();
+}
+function reportItems(id) {
+  const d = E[id], x = S.ex[id]; if (!x) return { items: [], note: "Not done yet." };
+  if (isScored(id)) {
+    if (!x.first) return { items: [], note: "Not checked yet." };
+    const r = x.first.resp, it = x.first.items, out = [];
+    switch (d.type) {
+      case "label": d.spots.forEach((k, i) => out.push({ q: `Number ${i + 1}`, y: r[i] ? pname(r[i]) : "-", c: pname(k), ok: it[i] })); break;
+      case "match": d.pairs.forEach((p, i) => out.push({ q: p[0], y: r[i] != null ? (d.pairs[r[i]][2] || strip(d.pairs[r[i]][1])) : "-", c: p[2] || strip(p[1]), ok: it[i] })); break;
+      case "gap": { const gs = gapsOf(d); if (d.para) { let gi = 0; gs.forEach((G, i) => out.push({ q: `Gap ${i + 1}${G.h ? " (" + G.h + ")" : ""}`, y: r[i] || "-", c: G.a[0], ok: it[i] })); } else { let gi = 0; d.lines.forEach(l => { const q = l.replace(/\{\}/g, "____"); (l.match(/\{\}/g) || []).forEach(() => { const i = gi++; out.push({ q, y: r[i] || "-", c: gs[i].a.join(" / "), ok: it[i] }); }); }); } break; }
+      case "mc": d.qs.forEach((q, i) => out.push({ q: q.q, y: r[i] != null ? q.o[r[i]] : "-", c: q.o[q.a], ok: it[i] })); break;
+      case "order": (r.order || []).forEach((si, pos) => out.push({ q: `Step ${pos + 1}`, y: d.steps[si], c: d.steps[pos], ok: it[pos] })); break;
+      case "sort": d.items.forEach((s, i) => out.push({ q: s[0], y: r[i] != null ? d.bins[r[i]] : "-", c: d.bins[s[1]], ok: it[i] })); break;
+      case "errfix": d.items.forEach((s, i) => { const v = r[i] || {}, toks = s[0].split(" "); out.push({ q: s[0], y: `wrong word: ${v.tok != null ? toks[v.tok] : "-"} | correction: ${v.fix || "-"}`, c: `${toks[s[1]]} -> ${s[2][0]}`, ok: it[i * 2] && it[i * 2 + 1], part: (it[i * 2] ? 1 : 0) + (it[i * 2 + 1] ? 1 : 0) }); }); break;
+    }
+    return { items: out, score: x.first };
+  }
+  if (d.type === "open") return { open: d.prompts.map((p, i) => ({ q: p, a: x.resp[i] || "" })) };
+  if (d.type === "check") return { open: [{ q: "Used in my conversation:", a: d.items.filter((it, i) => x.resp[i]).join(", ") || "-" }] };
+  if (d.type === "rating") return { open: d.rows.map((r, i) => ({ q: r, a: x.resp[i] != null ? d.cols[x.resp[i]] : "-" })) };
+  return { items: [] };
+}
+function exportPDF() {
+  if (!window.jspdf || !window.jspdf.jsPDF) { toast("PDF tool not loaded (check your internet). Opening print view instead.", "amb"); setTimeout(() => window.print(), 600); return; }
+  if (!S.name) { toast("Fill in your name at Ignition first.", "amb"); return; }
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = 210, H = 297, M = 16, CW = W - 2 * M; let y = M;
+  const TEAL = [15, 118, 110], AMB = [180, 100, 0], RED = [192, 38, 45], GRN = [21, 128, 61], INK = [28, 34, 41], MUT = [100, 110, 122];
+  const need = h => { if (y + h > H - 16) { doc.addPage(); y = M; } };
+  const txt = (s, o = {}) => {
+    doc.setFont("helvetica", o.b ? "bold" : (o.i ? "italic" : "normal")); doc.setFontSize(o.size || 10); doc.setTextColor(...(o.col || INK));
+    const lines = doc.splitTextToSize(pdfSafe(s), o.w || CW - (o.x || 0)); const lh = (o.size || 10) * .42 + (o.lh || 1.2);
+    lines.forEach(l => { need(lh); doc.text(l, M + (o.x || 0), y + lh * .75); y += lh; });
+  };
+  const t = totals(), done = STATIONS.filter(s => s.n > 0 && stationDone(s.n)).length, date = new Date();
+  // cover band
+  doc.setFillColor(11, 17, 24); doc.rect(0, 0, W, 40, "F");
+  doc.setFillColor(255, 255, 255); doc.roundedRect(M, 10, 18, 18, 2, 2, "F"); doc.setTextColor(212, 30, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.text("L", M + 9, 24, { align: "center" });
+  doc.setTextColor(255, 255, 255); doc.setFontSize(22); doc.text("ROAD READY - LOGBOOK", M + 24, 19);
+  doc.setFontSize(10); doc.setFont("helvetica", "normal"); doc.setTextColor(45, 212, 191); doc.text("Learning to drive in English  |  Unit 3  |  3de graad D/A (III-Eng-da)", M + 24, 26);
+  y = 50;
+  txt(`Name: ${S.name}`, { b: true, size: 13 }); txt(`Class: ${S.cls}     Date: ${date.toLocaleDateString("en-GB")} ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`, { size: 11 }); y += 3;
+  // summary boxes
+  const box = (x, lab, val) => { doc.setDrawColor(200, 210, 220); doc.setFillColor(244, 248, 250); doc.roundedRect(x, y, 56, 20, 2, 2, "FD"); doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...TEAL); doc.text(val, x + 5, y + 10); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...MUT); doc.text(lab.toUpperCase(), x + 5, y + 16); };
+  box(M, "total points (1st attempts)", `${t.sc} / ${t.mx}`); box(M + 61, "percentage", `${t.mx ? Math.round(t.sc / t.mx * 100) : 0}%`); box(M + 122, "stations completed", `${done} / 9`); y += 27;
+  const ex9 = S.ex["9.1"] && S.ex["9.1"].first;
+  if (ex9) { const p = Math.round(ex9.score / ex9.max * 100); txt(`Exit quiz: ${ex9.score}/${ex9.max} (${p}%) - ${p >= 70 ? "FULL ENGLISH DRIVING LICENCE" : "PROVISIONAL LICENCE (L-plate)"}`, { b: true, col: p >= 70 ? GRN : AMB, size: 11 }); y += 2; }
+  // score table
+  txt("Score list", { b: true, size: 13, col: TEAL }); y += 1;
+  doc.setFontSize(9);
+  STATIONS.slice(1).forEach(s => {
+    const st = stTotals(s.n); need(7); doc.setFillColor(236, 242, 246); doc.rect(M, y, CW, 6.5, "F"); doc.setFont("helvetica", "bold"); doc.setTextColor(...INK); doc.text(pdfSafe(`${s.n}. ${s.title}`), M + 2, y + 4.5); doc.setFont("helvetica", "normal"); doc.setTextColor(...MUT); doc.text(pdfSafe(s.lpd), M + 95, y + 4.5); doc.setTextColor(...INK); doc.text(st.mx ? `${st.sc}/${st.mx}` : (stationDone(s.n) ? "done" : "-"), M + 150, y + 4.5); doc.text(stationDone(s.n) ? "completed" : "-", M + CW - 2, y + 4.5, { align: "right" }); y += 7.5;
+  });
+  // details
+  STATIONS.slice(1).forEach(s => {
+    const ids = exOfStation(s.n); if (!ids.length) return;
+    doc.addPage(); y = M;
+    doc.setFillColor(15, 76, 138); doc.rect(M, y, CW, 12, "F"); doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(pdfSafe(`STATION ${s.n} - ${s.title.toUpperCase()}`), M + 4, y + 8); doc.setFontSize(9); doc.setFont("helvetica", "normal"); doc.text(pdfSafe(s.lpd), M + CW - 4, y + 8, { align: "right" }); y += 17;
+    ids.forEach(id => {
+      const d = E[id], rep = reportItems(id);
+      need(14); y += 2; txt(`${id}  ${d.title}`, { b: true, size: 11.5, col: TEAL });
+      if (rep.score) txt(`Score (first attempt): ${rep.score.score}/${rep.score.max}`, { b: true, size: 9.5, col: rep.score.score / rep.score.max >= .7 ? GRN : AMB });
+      if (rep.note) txt(rep.note, { i: true, col: MUT, size: 9.5 });
+      if (rep.items) rep.items.forEach((it, i) => {
+        need(12);
+        txt(`${i + 1}. ${it.q}`, { size: 9.5, x: 2 });
+        const mark = it.ok ? "[OK]" : (it.part ? `[${it.part}/2]` : "[X]");
+        txt(`${mark}  Your answer: ${it.y}`, { size: 9.5, x: 6, col: it.ok ? GRN : RED, b: true });
+        if (!it.ok) txt(`Correct: ${it.c}`, { size: 9.5, x: 6, col: MUT });
+        y += .6;
+      });
+      if (rep.open) rep.open.forEach(o => { need(12); txt(o.q, { size: 9.5, b: true, x: 2 }); txt(o.a && String(o.a).trim() ? o.a : "(no answer)", { size: 10, x: 6, col: o.a && String(o.a).trim() ? INK : MUT, i: !(o.a && String(o.a).trim()) }); y += 1; });
+    });
+  });
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...MUT); doc.setFont("helvetica", "normal"); doc.text(pdfSafe(`Road Ready - ${S.name} - ${S.cls}`), M, H - 8); doc.text(`page ${i} / ${n}`, W - M, H - 8, { align: "right" }); }
+  const fn = `RoadReady_Logbook_${(S.name || "pupil").replace(/[^a-z0-9]+/gi, "_")}.pdf`;
+  doc.save(fn); toast("PDF downloaded 📄");
+}
+
+/* ---------- boot ---------- */
+render();
+</script>
+</body>
+</html>
